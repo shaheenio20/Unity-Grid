@@ -4,6 +4,7 @@ import { Moon, Sun } from 'lucide-react'
 import { authClient } from '../../../lib/authClient'
 import { useCurrentUser } from '../../../lib/useCurrentUser'
 import { showAlert, showToast } from '../../../lib/alerts'
+import unityGridLogo from '../../../assets/unity-grid.png'
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -34,6 +35,11 @@ function Navbar() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.documentElement.style.colorScheme = theme
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
+    }
     try { localStorage.setItem('unitygrid-theme', theme) } catch { /* Keep the theme for this session. */ }
   }, [theme])
 
@@ -71,9 +77,11 @@ function Navbar() {
       </div>
       <nav className="mx-auto flex min-h-[68px] w-[min(1180px,calc(100%-48px))] items-center gap-8 max-[1000px]:w-[calc(100%-32px)] max-[760px]:min-h-[62px] max-[760px]:flex-wrap max-[760px]:gap-3" aria-label="Main navigation">
         <Link to="/" className="flex shrink-0 items-center gap-[9px] transition hover:opacity-90" aria-label="UnityGrid Home">
-          <span className="grid size-[36px] place-items-center rounded-[10px] bg-[#173b69] text-[16px] font-extrabold text-white">
-            U<span className="-ml-[4px] text-[#ff7474]">+</span>
-          </span>
+          <img
+            src={unityGridLogo}
+            alt=""
+            className="size-[38px] rounded-lg object-cover max-[760px]:size-[42px]"
+          />
           <span className="text-[17px] font-extrabold tracking-[-.7px] text-[#1c2b40]">UnityGrid</span>
         </Link>
 
