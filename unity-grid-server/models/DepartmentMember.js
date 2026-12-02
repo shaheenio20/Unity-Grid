@@ -5,9 +5,11 @@ const departmentMemberSchema = new mongoose.Schema({
   type: { type: String, enum: ["faculty", "forum"], required: true },
   name: { type: String, required: true, trim: true, maxlength: 120 },
   designation: { type: String, required: true, trim: true, maxlength: 120 },
+  batch: { type: String, trim: true, maxlength: 80, default: "" },
   email: { type: String, trim: true, maxlength: 254, default: "" },
   phone: { type: String, trim: true, maxlength: 40, default: "" },
-  photo: { type: String, trim: true, maxlength: 2048, default: "" },
+  photo: { type: String, trim: true, maxlength: 1400000, default: "" },
+  profileUrl: { type: String, trim: true, maxlength: 2048, default: "" },
   bio: { type: String, trim: true, maxlength: 1000, default: "" },
   clubId: { type: mongoose.Schema.Types.ObjectId, ref: "Club", default: null },
 }, { timestamps: true });

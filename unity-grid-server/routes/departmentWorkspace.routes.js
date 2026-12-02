@@ -6,6 +6,7 @@ import { Department } from "../models/Department.js";
 import { Club } from "../models/Club.js";
 import { Event } from "../models/Event.js";
 import { DepartmentMember } from "../models/DepartmentMember.js";
+import { isValidFacultyPhoto } from "../utils/facultyPhoto.js";
 
 const router = express.Router();
 router.use(requireRole(["Department"]));
@@ -22,7 +23,7 @@ router.get("/", async (req, res) => {
   try {
     const department = await Department.findById(req.departmentId).lean();
     if (!department) return res.status(404).json({ success: false, message: "Department not found." });
-    const clubs = await Club.find({ departmentId: department._id }).sort({ name: 1 }).lean();
+    const clubs = await Club.find({ departmentId: department._id }).select("+forumLogo").sort({ name: 1 }).lean();
     const events = await Event.find({ clubId: { $in: clubs.map((club) => club._id) } }).populate("clubId", "name code").sort({ startDate: 1 }).lean();
     return res.json({ success: true, department, clubs, events });
   } catch { return res.status(500).json({ success: false, message: "Could not load department workspace." }); }
@@ -46,13 +47,24 @@ router.get("/members", async (req, res) => {
 });
 
 const validateMember = async (body, departmentId) => {
-  const { type, name, designation, email = "", phone = "", photo = "", bio = "", clubId } = body;
-  if (!["faculty", "forum"].includes(type) || typeof name !== "string" || !name.trim() || name.length > 120 || typeof designation !== "string" || !designation.trim() || designation.length > 120 || [email, phone, photo, bio].some((value) => typeof value !== "string") || email.length > 254 || phone.length > 40 || photo.length > 2048 || bio.length > 1000) return { error: "Please check the profile fields." };
+  const { type, name, designation, email = "", phone = "", photo = "", bio = "", profileUrl = "", batch = "", clubId } = body;
+  if (!["faculty", "forum"].includes(type) || typeof name !== "string" || !name.trim() || name.length > 120 || typeof designation !== "string" || !designation.trim() || designation.length > 120 || [email, phone, photo, bio, profileUrl, batch].some((value) => typeof value !== "string") || email.length > 254 || phone.length > 40 || bio.length > 1000 || profileUrl.length > 2048 || batch.length > 80) return { error: "Please check the profile fields." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return { error: "Please enter a valid email address." };
-  if (photo) { try { const url = new URL(photo); if (url.protocol !== "https:" && url.protocol !== "http:") return { error: "Photo must be an HTTP or HTTPS URL." }; } catch { return { error: "Please enter a valid photo URL." }; } }
+  if (!isValidFacultyPhoto(photo)) return { error: "Use a valid photo URL or a JPEG, PNG or WebP image up to 1 MB." };
+  if (profileUrl.trim()) { try { if (!["http:", "https:"].includes(new URL(profileUrl.trim()).protocol)) return { error: "Please enter a valid university profile URL." }; } catch { return { error: "Please enter a valid university profile URL." }; } }
   if (type === "forum" && (!mongoose.isValidObjectId(clubId) || !await Club.exists({ _id: clubId, departmentId }))) return { error: "Choose a forum belonging to your department." };
-  return { data: { type, name: name.trim(), designation: designation.trim(), email: email.trim(), phone: phone.trim(), photo: photo.trim(), bio: bio.trim(), clubId: type === "forum" ? clubId : null } };
+  return { data: { type, name: name.trim(), designation: designation.trim(), email: email.trim(), phone: phone.trim(), photo: photo.trim(), bio: bio.trim(), profileUrl: type === "faculty" ? profileUrl.trim() : "", batch: type === "forum" ? batch.trim() : "", clubId: type === "forum" ? clubId : null } };
 };
+
+router.put("/forums/:clubId/logo", async (req, res) => {
+  try {
+    const { logo } = req.body;
+    if (!mongoose.isValidObjectId(req.params.clubId) || typeof logo !== "string" || !logo.startsWith("data:") || !isValidFacultyPhoto(logo)) return res.status(400).json({ success: false, message: "Choose a valid JPEG, PNG or WebP image up to 1 MB." });
+    const club = await Club.findOneAndUpdate({ _id: req.params.clubId, departmentId: req.departmentId }, { forumLogo: logo }, { returnDocument: "after", runValidators: true }).select("name code +forumLogo");
+    if (!club) return res.status(404).json({ success: false, message: "Forum not found in your department." });
+    return res.json({ success: true, club });
+  } catch { return res.status(500).json({ success: false, message: "Could not save the forum logo." }); }
+});
 
 router.post("/members", async (req, res) => {
   try {

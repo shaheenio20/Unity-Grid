@@ -31,6 +31,9 @@ app.use(
 app.all("/api/auth{/*splat}", toNodeHandler(auth));
 
 // JSON Body Parser
+// Faculty photos are limited to 1 MiB before base64 encoding.
+app.use("/api/department-workspace/members", express.json({ limit: "1500kb" }));
+app.use("/api/department-workspace/forums", express.json({ limit: "1500kb" }));
 app.use(express.json());
 
 // Mount API Routes
