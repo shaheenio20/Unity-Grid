@@ -24,6 +24,9 @@ import {
   Droplets,
   Leaf,
   PhoneCall,
+  Share2,
+  Copy,
+  Navigation,
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showAlert, showConfirmDelete, showToast } from "../../../lib/alerts";
@@ -98,6 +101,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
   const [parsing, setParsing] = useState(false);
   const [parsedData, setParsedData] = useState(null);
   const [submittingTicket, setSubmittingTicket] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
 
   // Modals State
   const [showDonateModal, setShowDonateModal] = useState(false);
@@ -209,6 +213,69 @@ export default function CrisisHub({ initialTab = "sos" }) {
   const handleApplyPreset = (presetText) => {
     setRawText(presetText);
     setParsedData(null);
+  };
+
+  const handleAttachGpsToSos = () => {
+    if (!navigator.geolocation) {
+      showToast.error("Your browser does not support GPS location.");
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
+        setRawText((prev) =>
+          prev.includes("maps.google.com")
+            ? prev
+            : `${prev ? prev.trim() + "\n" : ""}📍 Live GPS: ${mapLink}`
+        );
+        if (parsedData) {
+          setParsedData((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  location: prev.location.includes("maps.google.com")
+                    ? prev.location
+                    : `${prev.location} (GPS: ${mapLink})`,
+                }
+              : prev
+          );
+        }
+        setLocatingGps(false);
+        showToast.success("Live GPS coordinates attached!");
+      },
+      () => {
+        setLocatingGps(false);
+        showToast.error("Location permission denied or unavailable.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const extractMapUrl = (ticket) => {
+    const combined = `${ticket.location || ""} ${ticket.rawText || ""}`;
+    const match = combined.match(/https:\/\/maps\.google\.com\/\?q=[^\s)]+/);
+    return match ? match[0] : null;
+  };
+
+  const formatSosShareText = (t) =>
+    `🚨 FLOOD / DISASTER SOS (${t.urgency})\n` +
+    `Zone: ${t.zone}\n` +
+    `Location: ${t.location}\n` +
+    `Stranded: ${t.peopleCount} ${t.peopleCount > 1 ? "People" : "Person"}\n` +
+    `Needs: ${t.needs || "Rescue & Relief"}\n` +
+    `Contact: ${t.contactInfo}\n` +
+    `Live Board: ${window.location.origin}/crisis`;
+
+  const handleCopySosCard = async (t) => {
+    try {
+      await navigator.clipboard.writeText(formatSosShareText(t));
+      showToast.success("SOS alert copied! Ready to paste on WhatsApp/Facebook.");
+    } catch {
+      showToast.error("Could not copy automatically.");
+    }
   };
 
   const handleSubmitParsedTicket = async (e) => {
@@ -868,6 +935,18 @@ export default function CrisisHub({ initialTab = "sos" }) {
                             </p>
                           </div>
                         )}
+
+                        {extractMapUrl(t) && (
+                          <a
+                            href={extractMapUrl(t)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50 text-[11px] font-bold hover:underline"
+                          >
+                            <Navigation size={11} />
+                            <span>Open Exact GPS Map</span>
+                          </a>
+                        )}
                       </div>
                     </div>
 
@@ -889,6 +968,29 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           <MessageSquare size={13} className="shrink-0" />
                           <span className="truncate">Live SOS Chat</span>
                         </button>
+                      </div>
+
+                      {/* 1-Tap Copy & WhatsApp Share Row */}
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleCopySosCard(t)}
+                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-1.5 px-2.5 text-[11px] font-bold transition"
+                          title="Copy formatted SOS card"
+                        >
+                          <Copy size={12} />
+                          <span>Copy SOS</span>
+                        </button>
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(formatSosShareText(t))}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-2.5 text-[11px] font-bold transition"
+                          title="Share SOS on WhatsApp"
+                        >
+                          <Share2 size={12} />
+                          <span>Share WhatsApp</span>
+                        </a>
                       </div>
 
                       {/* Member & Admin Management Controls */}
@@ -1006,7 +1108,17 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 />
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleAttachGpsToSos}
+                  disabled={locatingGps}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3.5 py-2 text-xs font-bold transition disabled:opacity-50"
+                >
+                  <Navigation size={13} className={locatingGps ? "animate-spin" : ""} />
+                  <span>{locatingGps ? "Detecting GPS..." : "Attach My Live GPS"}</span>
+                </button>
+
                 <button
                   type="button"
                   disabled={parsing || !rawText.trim()}

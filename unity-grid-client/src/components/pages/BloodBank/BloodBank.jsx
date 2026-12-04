@@ -22,6 +22,8 @@ import {
   ChevronLeft,
   ChevronRight,
   MessageSquare,
+  Share2,
+  Copy,
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showAlert, showConfirmDelete, showToast } from "../../../lib/alerts";
@@ -48,6 +50,7 @@ const BloodBank = () => {
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [showDonationModal, setShowDonationModal] = useState(false);
   const [showSylhetModal, setShowSylhetModal] = useState(false);
+  const [matchedModalReq, setMatchedModalReq] = useState(null);
   const [sylhetSearch, setSylhetSearch] = useState("");
   const [sylhetGroupFilter, setSylhetGroupFilter] = useState("All");
   const [sylhetPage, setSylhetPage] = useState(1);
@@ -473,6 +476,32 @@ const BloodBank = () => {
   );
   const eligibleDonorsCount = donors.filter((d) => d.isEligible).length;
 
+  // Auto-match eligible donors (90+ days passed & available) for a blood group
+  const getMatchedEligibleDonors = (bloodGroup) =>
+    donors.filter(
+      (d) =>
+        d.bloodGroup === bloodGroup &&
+        d.isEligible &&
+        d.isAvailableForDonation !== false
+    );
+
+  const formatBloodShareText = (req) =>
+    `🩸 URGENT BLOOD NEEDED (${req.bloodGroup})\n` +
+    `Patient: ${req.patientName}\n` +
+    `Required: ${req.unitsNeeded} ${req.unitsNeeded > 1 ? "Bags" : "Bag"} (${req.urgency})\n` +
+    `Hospital: ${req.hospital}, ${req.location}\n` +
+    `Contact: ${req.contactNumber}\n` +
+    `Help via UnityGrid: ${window.location.origin}/blood`;
+
+  const handleCopyBloodCard = async (req) => {
+    try {
+      await navigator.clipboard.writeText(formatBloodShareText(req));
+      showToast.success("Emergency blood card copied! Ready to paste on WhatsApp or Facebook.");
+    } catch {
+      showToast.error("Could not copy automatically. Please copy the contact number directly.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans pb-20">
       {/* ──────────────── HERO & EMERGENCY SUMMARY ──────────────── */}
@@ -805,23 +834,59 @@ const BloodBank = () => {
                       {/* Card Footer: Call Action & Management */}
                       <div className="mt-5 pt-3 border-t border-slate-100 space-y-2">
                         {req.status === "Pending" ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <a
-                              href={`tel:${req.contactNumber}`}
-                              className="flex items-center justify-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold transition shadow-xs truncate"
-                            >
-                              <Phone size={13} className="shrink-0" /> <span className="truncate">Call: {req.contactNumber}</span>
-                            </a>
-                            <button
-                              type="button"
-                              onClick={() => handleEmergencyChat(req)}
-                              className="flex items-center justify-center gap-1.5 rounded-xl border border-red-300 dark:border-red-900/50 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 py-2 text-xs font-bold transition shadow-2xs truncate"
-                              title="Start emergency live triage and chat with dispatch admin"
-                            >
-                              <MessageSquare size={13} className="shrink-0" />
-                              <span className="truncate">Emergency Chat</span>
-                            </button>
-                          </div>
+                          <>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <a
+                                href={`tel:${req.contactNumber}`}
+                                className="flex items-center justify-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold transition shadow-xs truncate"
+                              >
+                                <Phone size={13} className="shrink-0" /> <span className="truncate">Call: {req.contactNumber}</span>
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => handleEmergencyChat(req)}
+                                className="flex items-center justify-center gap-1.5 rounded-xl border border-red-300 dark:border-red-900/50 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 py-2 text-xs font-bold transition shadow-2xs truncate"
+                                title="Start emergency live triage and chat with dispatch admin"
+                              >
+                                <MessageSquare size={13} className="shrink-0" />
+                                <span className="truncate">Emergency Chat</span>
+                              </button>
+                            </div>
+
+                            {/* Quick Auto-Match Donors + Share Row */}
+                            <div className="flex items-center gap-1.5 pt-0.5">
+                              <button
+                                type="button"
+                                onClick={() => setMatchedModalReq(req)}
+                                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 py-1.5 px-2 text-[11px] font-bold transition truncate"
+                                title="View eligible donors matching this blood group"
+                              >
+                                <Users size={12} className="shrink-0" />
+                                <span className="truncate">
+                                  Ready Donors ({getMatchedEligibleDonors(req.bloodGroup).length})
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyBloodCard(req)}
+                                className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-1.5 px-2.5 text-[11px] font-bold transition shrink-0"
+                                title="Copy formatted emergency card"
+                              >
+                                <Copy size={12} />
+                                <span>Copy</span>
+                              </button>
+                              <a
+                                href={`https://wa.me/?text=${encodeURIComponent(formatBloodShareText(req))}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-1 rounded-xl border border-emerald-200 dark:border-emerald-800/50 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-2.5 text-[11px] font-bold transition shrink-0"
+                                title="Share to WhatsApp"
+                              >
+                                <Share2 size={12} />
+                                <span>WhatsApp</span>
+                              </a>
+                            </div>
+                          </>
                         ) : req.status === "Fulfilled" ? (
                           <div className="w-full rounded-2xl bg-emerald-50/90 border border-emerald-200 p-2.5 text-center">
                             <div className="flex items-center justify-center gap-1.5 text-emerald-800 font-bold text-xs">
@@ -1728,6 +1793,92 @@ const BloodBank = () => {
                   Next <ChevronRight size={13} />
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ──────────────── AUTO-MATCHED ELIGIBLE DONORS MODAL ──────────────── */}
+      {matchedModalReq && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="size-10 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 font-black text-sm flex items-center justify-center border border-red-200 dark:border-red-900/50">
+                  {matchedModalReq.bloodGroup}
+                </span>
+                <div>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">
+                    Matched Ready Donors ({matchedModalReq.bloodGroup})
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    For {matchedModalReq.patientName} · {matchedModalReq.hospital}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMatchedModalReq(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+              {getMatchedEligibleDonors(matchedModalReq.bloodGroup).length === 0 ? (
+                <div className="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                  <Users size={28} className="mx-auto text-slate-400" />
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    No eligible campus donors found for {matchedModalReq.bloodGroup} right now
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Try checking the Sylhet City 1,300+ Donor Directory or share this card on WhatsApp.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const bg = matchedModalReq.bloodGroup;
+                      setMatchedModalReq(null);
+                      setSylhetGroupFilter(bg);
+                      setSylhetPage(1);
+                      setShowSylhetModal(true);
+                    }}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 text-xs font-bold transition"
+                  >
+                    <Users size={13} />
+                    Search Sylhet 1,300+ Directory
+                  </button>
+                </div>
+              ) : (
+                getMatchedEligibleDonors(matchedModalReq.bloodGroup).map((donor) => (
+                  <div
+                    key={donor._id}
+                    className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
+                          {donor.name}
+                        </p>
+                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase">
+                          Ready
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {donor.role} {donor.department?.name ? `· ${donor.department.name}` : ""}
+                      </p>
+                    </div>
+                    <a
+                      href={`tel:${donor.phone}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition shrink-0 shadow-2xs"
+                    >
+                      <Phone size={12} />
+                      <span>Call</span>
+                    </a>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

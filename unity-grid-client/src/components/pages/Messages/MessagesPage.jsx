@@ -23,6 +23,7 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  Navigation,
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showToast, showAlert } from "../../../lib/alerts";
@@ -105,6 +106,7 @@ export default function MessagesPage() {
     urgency: "Medium",
   });
   const [submittingRequest, setSubmittingRequest] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
 
   // Mobile navigation view toggle
   const [mobileShowChat, setMobileShowChat] = useState(false);
@@ -122,6 +124,42 @@ export default function MessagesPage() {
   // Auto-scroll to bottom of messages
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleAttachGpsLocation = (target = "chat") => {
+    if (!navigator.geolocation) {
+      showToast.error("Your browser does not support GPS location.");
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
+        if (target === "request") {
+          setRequestForm((prev) => ({
+            ...prev,
+            initialMessage: prev.initialMessage.includes("maps.google.com")
+              ? prev.initialMessage
+              : `${prev.initialMessage ? prev.initialMessage.trim() + "\n" : ""}📍 Live GPS: ${mapLink}`,
+          }));
+        } else {
+          setInputText((prev) =>
+            prev.includes("maps.google.com")
+              ? prev
+              : `${prev ? prev.trim() + " " : ""}📍 Live GPS: ${mapLink}`
+          );
+        }
+        setLocatingGps(false);
+        showToast.success("GPS location attached!");
+      },
+      () => {
+        setLocatingGps(false);
+        showToast.error("Location permission denied or unavailable.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   useEffect(() => {
@@ -1546,6 +1584,24 @@ export default function MessagesPage() {
                               }`}
                           >
                             <p className="whitespace-pre-wrap">{msg.text}</p>
+                            {(() => {
+                              const match = msg.text?.match(/https:\/\/maps\.google\.com\/\?q=[^\s)]+/);
+                              return match ? (
+                                <a
+                                  href={match[0]}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                    isMe
+                                      ? "bg-white/15 hover:bg-white/25 text-white"
+                                      : "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50"
+                                  }`}
+                                >
+                                  <Navigation size={11} />
+                                  <span>Open GPS Map</span>
+                                </a>
+                              ) : null;
+                            })()}
                           </div>
                         </div>
                       );
@@ -1573,6 +1629,15 @@ export default function MessagesPage() {
                     onSubmit={handleSendMessage}
                     className="flex items-center gap-2 max-w-4xl mx-auto"
                   >
+                    <button
+                      type="button"
+                      onClick={() => handleAttachGpsLocation("chat")}
+                      disabled={locatingGps || sendingMessage}
+                      title="Attach my live GPS location"
+                      className="size-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center transition shrink-0 disabled:opacity-50"
+                    >
+                      <Navigation size={16} className={locatingGps ? "animate-spin" : ""} />
+                    </button>
                     <input
                       type="text"
                       placeholder="Type your message or reply (press Enter to send)..."
@@ -1733,9 +1798,20 @@ export default function MessagesPage() {
 
                 {/* Message */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
-                    Detailed Description of Problem
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-black uppercase text-slate-500">
+                      Detailed Description of Problem
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleAttachGpsLocation("request")}
+                      disabled={locatingGps}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    >
+                      <Navigation size={11} className={locatingGps ? "animate-spin" : ""} />
+                      <span>{locatingGps ? "Detecting..." : "Attach Live GPS"}</span>
+                    </button>
+                  </div>
                   <textarea
                     rows={4}
                     placeholder="Explain what happened, your location or contact number, and what help is required from admin..."
