@@ -1223,7 +1223,7 @@ export default function MessagesPage() {
                     {selectedConversation.emergencyMeta?.relatedType === "BloodRequest" && (
                       <Link
                         to="/blood"
-                        className="text-xs font-bold text-red-700 dark:text-red-300 hover:underline inline-flex items-center gap-1 shrink-0 self-start sm:self-auto"
+                        className="text-[11px] font-bold bg-white dark:bg-slate-800 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60 hover:bg-red-50 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg inline-flex items-center gap-1 shrink-0 self-start sm:self-auto shadow-2xs transition"
                       >
                         View Blood Bank &rarr;
                       </Link>
@@ -1231,7 +1231,7 @@ export default function MessagesPage() {
                     {selectedConversation.emergencyMeta?.relatedType === "CrisisTicket" && (
                       <Link
                         to="/crisis"
-                        className="text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline inline-flex items-center gap-1 shrink-0 self-start sm:self-auto"
+                        className="text-[11px] font-bold bg-white dark:bg-slate-800 text-[#173b69] dark:text-sky-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-50 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg inline-flex items-center gap-1 shrink-0 self-start sm:self-auto shadow-2xs transition"
                       >
                         View Crisis Hub &rarr;
                       </Link>
