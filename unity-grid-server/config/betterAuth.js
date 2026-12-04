@@ -39,6 +39,7 @@ export const auth = betterAuth({
       studentId: {
         type: "string",
         required: false,
+        input: false,
       },
       bloodGroup: {
         type: "string",

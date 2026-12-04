@@ -85,6 +85,7 @@ const router = createBrowserRouter([
   { path: "/dashboard/student/faculty", element: <><Navbar /><StudentDirectory type="faculty" /></> },
   { path: "/dashboard/student/forum", element: <><Navbar /><StudentDirectory type="forum" /></> },
   { path: "/dashboard/faculty", element: <><Navbar /><PersonalDashboard accountType="Faculty" /></> },
+  { path: "/dashboard/faculty/directory", element: <><Navbar /><StudentDirectory type="faculty" accountType="Faculty" /></> },
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")).render(
