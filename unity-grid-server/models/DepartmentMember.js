@@ -12,6 +12,9 @@ const departmentMemberSchema = new mongoose.Schema({
   profileUrl: { type: String, trim: true, maxlength: 2048, default: "" },
   bio: { type: String, trim: true, maxlength: 1000, default: "" },
   clubId: { type: mongoose.Schema.Types.ObjectId, ref: "Club", default: null },
+  committeeRole: { type: String, enum: ["", "VP", "GS", "OS", "other"], default: "" },
+  committeeYear: { type: Number, min: 1900, max: 2100, default: null },
+  committeeEndYear: { type: Number, min: 1900, max: 2100, default: null },
 }, { timestamps: true });
 
 export const DepartmentMember = mongoose.models.DepartmentMember || mongoose.model("DepartmentMember", departmentMemberSchema);

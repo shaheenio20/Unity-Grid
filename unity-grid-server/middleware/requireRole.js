@@ -31,6 +31,7 @@ export const requireRole = (allowedRoles = []) => {
       let currentRole = "Student";
       if (userId) {
         const dbUser = await User.findById(userId).lean();
+        req.user.accountType = dbUser?.accountType || null;
         if (dbUser && dbUser.role) {
           currentRole = dbUser.role;
         } else if (user.role) {

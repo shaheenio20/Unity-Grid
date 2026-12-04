@@ -494,7 +494,7 @@ export default function MessagesPage() {
       socketRef.current.emit("typing", {
         conversationId: selectedConversation._id,
         userName: user?.name || "Participant",
-        userRole: user?.role || "Student",
+        userRole: ["Admin", "Department"].includes(user?.role) ? user.role : user?.accountType === "Faculty" ? "Faculty" : user?.role || "Student",
       });
 
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);

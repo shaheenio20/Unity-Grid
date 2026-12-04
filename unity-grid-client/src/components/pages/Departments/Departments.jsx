@@ -916,7 +916,7 @@ const Departments = () => {
                               <span className="rounded-lg bg-purple-50 px-2 py-0.5 text-[10px] font-black text-purple-700">
                                 {c.code}
                               </span>
-                              <span className="text-[11px] text-slate-500 font-semibold">{c.committee?.length || 0} Members</span>
+                              <span className="text-[11px] text-slate-500 font-semibold">{c.forumMemberCount ?? 0} Members</span>
                             </div>
                           </div>
                         ))}
@@ -1224,7 +1224,7 @@ const Departments = () => {
                               {c.departmentId?.name ? `${c.departmentId.name} (${c.departmentId.code})` : "Campus General"}
                             </td>
                             <td className="py-4 px-6 text-slate-500 font-semibold">
-                              {c.committee?.length || 0} members
+                              {c.forumMemberCount ?? 0} members
                             </td>
                             <td className="py-4 px-6 text-right">
                               <div className="inline-flex items-center gap-1.5">
@@ -1634,6 +1634,7 @@ const Departments = () => {
                     <option value="Upcoming">Upcoming</option>
                     <option value="Ongoing">Ongoing</option>
                     <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
                   </select>
                 </div>
               </div>

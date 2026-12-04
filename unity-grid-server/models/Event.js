@@ -13,7 +13,7 @@ const eventSchema = new mongoose.Schema(
     banner: { type: String, default: "" },
     status: {
       type: String,
-      enum: ["Upcoming", "Ongoing", "Completed"],
+      enum: ["Upcoming", "Ongoing", "Completed", "Cancelled"],
       default: "Upcoming",
     },
     location: { type: String, default: "" },

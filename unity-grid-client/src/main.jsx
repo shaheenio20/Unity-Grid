@@ -6,6 +6,7 @@ import Routes from "./components/Routes/Routes";
 import Home from "./components/Home/Home";
 import Login from "./components/pages/Login/Login";
 import Register from "./components/pages/Register/Register";
+import CompleteProfile from "./components/pages/Register/CompleteProfile";
 import Departments from "./components/pages/Departments/Departments";
 import ClubDetails from "./components/pages/Clubs/ClubDetails";
 import Events from "./components/pages/Events/Events";
@@ -13,6 +14,8 @@ import BloodBank from "./components/pages/BloodBank/BloodBank";
 import CrisisHub from "./components/pages/Crisis/CrisisHub";
 import MessagesPage from "./components/pages/Messages/MessagesPage";
 import DepartmentDashboard from "./components/pages/Departments/DepartmentDashboard";
+import PersonalDashboard from "./components/pages/PersonalDashboard/PersonalDashboard";
+import StudentDirectory from "./components/pages/PersonalDashboard/StudentDirectory";
 import Navbar from "./components/shared/Navbar/Navbar";
 
 const router = createBrowserRouter([
@@ -65,6 +68,7 @@ const router = createBrowserRouter([
         path: "register",
         element: <Register />,
       },
+      { path: "complete-profile", element: <CompleteProfile /> },
     ],
   },
   // Dashboard routes share the main navigation.
@@ -77,6 +81,10 @@ const router = createBrowserRouter([
     element: <><Navbar /><div className="bg-white"><Departments /></div></>,
   },
   { path: "/dashboard/department", element: <><Navbar /><div className="min-h-screen bg-white"><DepartmentDashboard /></div></> },
+  { path: "/dashboard/student", element: <><Navbar /><PersonalDashboard accountType="Student" /></> },
+  { path: "/dashboard/student/faculty", element: <><Navbar /><StudentDirectory type="faculty" /></> },
+  { path: "/dashboard/student/forum", element: <><Navbar /><StudentDirectory type="forum" /></> },
+  { path: "/dashboard/faculty", element: <><Navbar /><PersonalDashboard accountType="Faculty" /></> },
 ]);
 
 ReactDOM.createRoot(document.getElementById("root")).render(

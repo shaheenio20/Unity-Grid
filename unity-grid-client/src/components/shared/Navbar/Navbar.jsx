@@ -43,6 +43,14 @@ function Navbar() {
     try { localStorage.setItem('unitygrid-theme', theme) } catch { /* Keep the theme for this session. */ }
   }, [theme])
 
+  useEffect(() => {
+    const syncTheme = (event) => {
+      if (event.key === 'unitygrid-theme') setTheme(event.newValue === 'dark' ? 'dark' : 'light')
+    }
+    window.addEventListener('storage', syncTheme)
+    return () => window.removeEventListener('storage', syncTheme)
+  }, [])
+
   const handleSignOut = async () => {
     setAuthError('')
 
@@ -89,6 +97,7 @@ function Navbar() {
           type="button"
           className="unity-theme-toggle unity-theme-toggle-mobile"
           aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-pressed={theme === 'dark'}
           title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
@@ -121,9 +130,9 @@ function Navbar() {
                 <span>{item.label}</span>
               </NavLink>
             ))}
-            {!loading && session?.user && ['Department', 'Admin'].includes(user?.role) && (
+            {!loading && session?.user && (['Department', 'Admin'].includes(user?.role) || (user?.profileCompleted && ['Student', 'Faculty'].includes(user?.accountType))) && (
               <NavLink
-                to={user.role === 'Admin' ? '/dashboard/admin' : '/dashboard/department'}
+                to={user.role === 'Admin' ? '/dashboard/admin' : user.role === 'Department' ? '/dashboard/department' : `/dashboard/${user.accountType.toLowerCase()}`}
                 onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   `whitespace-nowrap py-2 text-[11px] font-semibold transition hover:text-[#173b69] max-[760px]:border-b max-[760px]:border-[#eef1f5] max-[760px]:py-3 max-[760px]:text-xs ${isActive ? 'font-bold text-[#a81720]' : 'text-[#56647a]'}`
@@ -139,6 +148,7 @@ function Navbar() {
             type="button"
             className="unity-theme-toggle unity-theme-toggle-desktop"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-pressed={theme === 'dark'}
             title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           >
@@ -150,8 +160,9 @@ function Navbar() {
             </span>
           ) : session?.user ? (
             <div className="flex items-center gap-3 max-[760px]:flex-col max-[760px]:w-full max-[760px]:mt-3">
-              <span className="text-xs font-semibold text-gray-700 max-[760px]:hidden">
-                Hi, {user?.name?.split(' ')[0] || session.user.name?.split(' ')[0] || 'User'}
+              <span className="flex items-center gap-2 text-xs font-semibold text-gray-700">
+                <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e8eff7] text-[#173b69] font-bold" aria-hidden="true">{user?.image ? <img src={user.image} alt="" className="h-full w-full object-cover"/> : (user?.name || session.user.name || 'U').charAt(0).toUpperCase()}</span>
+                <span>Hi, {user?.name?.split(' ')[0] || session.user.name?.split(' ')[0] || 'User'}</span>
               </span>
               <button
                 type="button"

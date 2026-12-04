@@ -569,7 +569,7 @@ const AdminDashboard = () => {
                           {c.departmentId?.name ? `${c.departmentId.name} (${c.departmentId.code})` : "—"}
                         </td>
                         <td className="py-3 px-4 text-gray-500">
-                          {c.committee?.length || 0} members
+                          {c.forumMemberCount ?? 0} members
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="inline-flex items-center gap-2">
@@ -1050,6 +1050,7 @@ const AdminDashboard = () => {
                     <option value="Upcoming">Upcoming</option>
                     <option value="Ongoing">Ongoing</option>
                     <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
                   </select>
                 </div>
               </div>

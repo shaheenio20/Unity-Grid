@@ -2,8 +2,19 @@ import express from "express";
 import { Conversation } from "../models/Conversation.js";
 import { Message } from "../models/Message.js";
 import { requireAuth, requireRole } from "../middleware/requireRole.js";
+import mongoose from "mongoose";
+import { User } from "../models/User.js";
 
 const router = express.Router();
+const displayRole = (user) => ["Admin", "Department"].includes(user.role) ? user.role : user.accountType === "Faculty" ? "Faculty" : user.role || "Student";
+
+// Older conversations stored the permission role (Student) for faculty accounts.
+// Resolve their display identity without changing historical records or access roles.
+async function requesterDisplayRoles(conversations) {
+  const ids = [...new Set(conversations.map((item) => String(item.requesterId)))].filter((id) => mongoose.isValidObjectId(id));
+  const users = await User.find({ _id: { $in: ids } }).select("role accountType").lean();
+  return new Map(users.map((user) => [String(user._id), displayRole(user)]));
+}
 
 /**
  * @route   POST /api/messages/requests
@@ -60,7 +71,7 @@ router.post("/requests", requireAuth, async (req, res) => {
       requesterId: userId,
       requesterName: req.user.name || "Student Requester",
       requesterEmail: req.user.email || "",
-      requesterRole: req.user.role || "Student",
+      requesterRole: displayRole(req.user),
       category: category || "General_Support",
       subject: subject.trim(),
       initialMessage: initialMessage.trim(),
@@ -113,7 +124,7 @@ router.get("/my-requests", requireAuth, async (req, res) => {
 
     return res.json({
       success: true,
-      conversations,
+      conversations: conversations.map((conversation) => ({ ...conversation, requesterRole: displayRole(req.user) })),
     });
   } catch (error) {
     console.error("Fetch user requests error:", error);
@@ -152,6 +163,7 @@ router.get("/admin/queue", requireRole(["Admin"]), async (req, res) => {
     const conversations = await Conversation.find(filter)
       .sort({ urgency: 1, updatedAt: -1 })
       .lean();
+    const roles = await requesterDisplayRoles(conversations);
 
     return res.json({
       success: true,
@@ -161,7 +173,7 @@ router.get("/admin/queue", requireRole(["Admin"]), async (req, res) => {
         resolvedCount,
         totalCount,
       },
-      conversations,
+      conversations: conversations.map((conversation) => ({ ...conversation, requesterRole: roles.get(String(conversation.requesterId)) || conversation.requesterRole })),
     });
   } catch (error) {
     console.error("Fetch admin queue error:", error);
@@ -191,6 +203,8 @@ router.put(
       }
 
       const adminId = req.user.id || req.user._id;
+      const roles = await requesterDisplayRoles([conversation]);
+      conversation.requesterRole = roles.get(String(conversation.requesterId)) || conversation.requesterRole;
       conversation.status = "Active";
       conversation.assignedAdminId = adminId;
       conversation.assignedAdminName = req.user.name || "Central Admin";
@@ -341,11 +355,13 @@ router.get("/conversations/:id/messages", requireAuth, async (req, res) => {
     const messages = await Message.find({ conversationId: conversation._id })
       .sort({ createdAt: 1 })
       .lean();
+    const roles = await requesterDisplayRoles([conversation]);
+    const requesterRole = roles.get(String(conversation.requesterId)) || conversation.requesterRole;
 
     return res.json({
       success: true,
-      conversation,
-      messages,
+      conversation: { ...conversation.toObject(), requesterRole },
+      messages: messages.map((message) => String(message.senderId) === String(conversation.requesterId) && !message.isSystemNotice ? { ...message, senderRole: requesterRole } : message),
     });
   } catch (error) {
     console.error("Fetch conversation messages error:", error);
@@ -402,7 +418,7 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
       conversationId: conversation._id,
       senderId: req.user.id || req.user._id,
       senderName: req.user.name || (isAdmin ? "Admin Support" : "User"),
-      senderRole: req.user.role || "Student",
+      senderRole: displayRole(req.user),
       text: text?.trim() || "",
       attachments: Array.isArray(attachments) ? attachments : [],
       isSystemNotice: false,
