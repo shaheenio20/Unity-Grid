@@ -1,0 +1,874 @@
+[
+  {
+    "code": "CSE",
+    "name": "Computer Science & Engineering",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-computer-science-engineering",
+    "members": [
+      {
+        "name": "Professor Dr. Kabir Hussain Chowdhury",
+        "designation": "Professor Emeritus",
+        "photo": "https://metrouni.edu.bd/images/1781768113.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/professor-dr-kabir-hussain-chowdhury"
+      },
+      {
+        "name": "Professor Dr. Yousuf Mahbubul Islam",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/1769518961.JPG",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/professor-dr-yousuf-mahbubul-islam-2"
+      },
+      {
+        "name": "Professor Dr. Md. Nazrul Haque Chowdhury",
+        "designation": "Dean, School of Science & Technology",
+        "photo": "https://metrouni.edu.bd/images/1699259829.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/professor-dr-md-nazrul-haque-chowdhury"
+      },
+      {
+        "name": "Professor Choudhury M. Mukammel Wahid",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/mu_people_172.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/choudhury-m-mukammel-wahid"
+      },
+      {
+        "name": "Md. Mahfujul Hasan",
+        "designation": "Associate Professor Head, Dept. of CSE",
+        "photo": "https://metrouni.edu.bd/images/mu_people_173.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/md-mahfujul-hasan-4"
+      },
+      {
+        "name": "Md. Shamihul Islam Khan Limon",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1699244626.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/md-shamihul-islam-khan-limon"
+      },
+      {
+        "name": "Nabila Jannat Rifa",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699244665.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/nabila-jannat-rifa"
+      },
+      {
+        "name": "Rishad Amin Pulok",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699244763.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/rishad-amin-pulok"
+      },
+      {
+        "name": "Salma Akther",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699245534.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/salma-akther"
+      },
+      {
+        "name": "Abu Jafar Md Jakaria",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699245600.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/abu-jafar-md-jakaria"
+      },
+      {
+        "name": "Mayami Das Purkayastha Purba",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699245645.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/mayami-das-purkayastha-purba"
+      },
+      {
+        "name": "Bushra Azmat Hussain",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699248158.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/bushra-azmat-hussain"
+      },
+      {
+        "name": "Ruma Das",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699248293.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/ruma-das"
+      },
+      {
+        "name": "Md. Fahmidur Rahman Sakib",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699248380.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/md-fahmidur-rahman-sakib"
+      },
+      {
+        "name": "Shrabanti Chowdhury",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1728111524.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/shrabanti-chowdhury"
+      },
+      {
+        "name": "Samia Rahman Rima",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708941597.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/samia-rahman-rima"
+      },
+      {
+        "name": "Ruhul Amin",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708941656.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/ruhul-amin"
+      },
+      {
+        "name": "Tajbin Jahan",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708941837.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/tajbin-jahan"
+      },
+      {
+        "name": "Abdullah Al Masud",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1725983208.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/abdullah-al-masud"
+      },
+      {
+        "name": "Golam Mostofa Naeem",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708941740.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/golam-mostofa-naeem"
+      },
+      {
+        "name": "Abdul Wadud Shakib",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708941780.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/abdul-wadud-shakib"
+      },
+      {
+        "name": "Raisa Fairooz",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1736759603.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/raisa-fairooz"
+      },
+      {
+        "name": "Farhana Akter",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1725983249.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/farhana-akter"
+      },
+      {
+        "name": "Ms. Ishrar Nazah Chowdhury",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1760862145.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/ms-ishrar-nazah-chowdhury"
+      },
+      {
+        "name": "Mahbuba Akther Liza",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1779272443.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/mahbuba-akther-liza"
+      },
+      {
+        "name": "Bibek Das",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1779272472.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/bibek-das"
+      },
+      {
+        "name": "Mashia Hossain Mim",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1781018668.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/mashia-hossain-mim"
+      },
+      {
+        "name": "Barnali Sarker Shoumita",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1779272514.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/barnali-sarker-shoumita"
+      },
+      {
+        "name": "Arfatul Islam Asif",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1779272684.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/arfatul-islam-asif"
+      },
+      {
+        "name": "Khalid Bin Selim",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1779275044.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/khalid-bin-selim"
+      },
+      {
+        "name": "Nayem Ahmed",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1781018747.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/nayem-ahmed"
+      },
+      {
+        "name": "Nasif Istiak Remon",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699244690.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/nasif-istiak-remon"
+      },
+      {
+        "name": "Khudeja Khanom Anwara",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1715356490.PNG",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/khudeja-khanom-anwara"
+      },
+      {
+        "name": "Jakaria Hossain",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699248935.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/jakaria-hossain"
+      },
+      {
+        "name": "Moshiur Ahmed",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699248573.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/moshiur-ahmed"
+      },
+      {
+        "name": "Iftekhar Hussain",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699245564.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/iftekhar-hussain"
+      },
+      {
+        "name": "Nowshin Sharmin",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1708941893.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-computer-science-engineering/nowshin-sharmin"
+      }
+    ]
+  },
+  {
+    "code": "SWE",
+    "name": "Software Engineering",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-software-engineering",
+    "members": [
+      {
+        "name": "Professor Dr. Md. Nazrul Haque Chowdhury",
+        "designation": "Professor & Dean",
+        "photo": "https://metrouni.edu.bd/images/1699259829.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/professor-dr-md-nazrul-haque-chowdhury"
+      },
+      {
+        "name": "Dr Abdul Rob",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/1759838571.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/dr-abdul-rob"
+      },
+      {
+        "name": "Professor Fuad Ahmed",
+        "designation": "Professor & Head",
+        "photo": "https://metrouni.edu.bd/images/1699259586.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/fuad-ahmed"
+      },
+      {
+        "name": "Nazia Sultana Chowdhury",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1699259607.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/nazia-sultana-chowdhury"
+      },
+      {
+        "name": "Rina Paul",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1699259619.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/rina-paul"
+      },
+      {
+        "name": "Al Akram Chowdhury",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1699259630.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/al-akram-chowdhury"
+      },
+      {
+        "name": "Wadia Iqbal Chowdhury",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699259597.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/wadia-iqbal-chowdhury"
+      },
+      {
+        "name": "Iffat Ahmed Chowdhury Nahid",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708942850.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/iffat-ahmed-chowdhury-nahid"
+      },
+      {
+        "name": "Nazia Hassan",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1772347053.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/nazia-hassan"
+      },
+      {
+        "name": "Syeda Sanjida Rahman",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1786192427.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/syeda-sanjida-rahman"
+      },
+      {
+        "name": "Dhiman Dash",
+        "designation": "Adjunct Faculty",
+        "photo": "https://metrouni.edu.bd/images/1739866097.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/dhiman-dash"
+      },
+      {
+        "name": "Lukman Hussain Nakib",
+        "designation": "Adjunct Faculty",
+        "photo": "https://metrouni.edu.bd/images/1739866235.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/lukman-hussain-nakib"
+      },
+      {
+        "name": "Mridul Kanti Bhattacharjee",
+        "designation": "Adjunct Faculty",
+        "photo": "https://metrouni.edu.bd/images/1769930443.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/mridul-kanti-bhattacharjee"
+      },
+      {
+        "name": "Md. Oasimul Hasan Raj",
+        "designation": "Adjunct Faculty",
+        "photo": "https://metrouni.edu.bd/images/1794812315.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/md-oasimul-hasan-raj"
+      },
+      {
+        "name": "Nasrin Akter Tanya",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1725983153.JPG",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-software-engineering/nasrin-akter-tanya"
+      }
+    ]
+  },
+  {
+    "code": "DS",
+    "name": "Data Science",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-data-science",
+    "members": [
+      {
+        "name": "Md. Mushtaq Shahriyar Rafee",
+        "designation": "Assistant Professor and Head (In-charge)",
+        "photo": "https://metrouni.edu.bd/images/1764832892.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-data-science/md-mushtaq-shahriyar-rafee"
+      },
+      {
+        "name": "Archi Arani Basak",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1764833023.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-data-science/archi-arani-basak"
+      },
+      {
+        "name": "Muhammad Muzammil",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1764833043.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-data-science/muhammad-muzammil"
+      },
+      {
+        "name": "Nazrul Islam",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1768196311.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-data-science/nazrul-islam"
+      }
+    ]
+  },
+  {
+    "code": "EEE",
+    "name": "Electrical & Electronic Engineering",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-electrical-electronic-engineering",
+    "members": [
+      {
+        "name": "Professor Dr. Md. Nazrul Haque Chowdhury",
+        "designation": "Professor & Dean",
+        "photo": "https://metrouni.edu.bd/images/1699259829.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/professor-dr-md-nazrul-haque-chowdhury"
+      },
+      {
+        "name": "Dr Abdul Hoque",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/1759838893.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/dr-abdul-hoque"
+      },
+      {
+        "name": "Nawshad Ahmed Chowdhury",
+        "designation": "Associate Professor (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699259841.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/nawshad-ahmed-chowdhury"
+      },
+      {
+        "name": "Md. Rahmot Ullah",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1699259852.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/md-rahmot-ullah"
+      },
+      {
+        "name": "Safwan Uddin Ahmed",
+        "designation": "Assistant Professor & Head",
+        "photo": "https://metrouni.edu.bd/images/1756967648.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/safwan-uddin-ahmed"
+      },
+      {
+        "name": "Md Anwarul Kawchar",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699260043.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/md-anwarul-kawchar"
+      },
+      {
+        "name": "Md Hasanur Rahman Sohag",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699260128.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/md-hasanur-rahman-sohag"
+      },
+      {
+        "name": "Sadman Sakib",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699260154.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/sadman-sakib"
+      },
+      {
+        "name": "Md. Fardin Ahasan Maraz",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1714902495.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/md-fardin-ahasan-maraz"
+      },
+      {
+        "name": "Md. Shadman Shakib",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708942093.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/md-shadman-shakib"
+      },
+      {
+        "name": "Ahmed Afif Rafsan",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708942208.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/ahmed-afif-rafsan"
+      },
+      {
+        "name": "Ahmed Istiakur Rahman",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708942247.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/ahmed-istiakur-rahman"
+      },
+      {
+        "name": "Md. Imam Mahdi",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1768671449.JPEG",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/md-imam-mahdi"
+      },
+      {
+        "name": "Anika Tabassum",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1746722863.JPG",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/anika-tabassum"
+      },
+      {
+        "name": "Dr. Mohammed Jahirul Islam, PEng",
+        "designation": "Professor (Guest Teacher)",
+        "photo": "https://metrouni.edu.bd/images/1699260337.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/dr-mohammed-jahirul-islam-peng"
+      },
+      {
+        "name": "Musarrat Tabassum",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699260397.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/musarrat-tabassum"
+      },
+      {
+        "name": "Nafisa Ahmed",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699259855.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/nafisa-ahmed"
+      },
+      {
+        "name": "Mahim Ahmed",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699260171.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/mahim-ahmed"
+      },
+      {
+        "name": "Abdullah Al Numan",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1736842095.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/abdullah-al-numan"
+      },
+      {
+        "name": "Md Tawsifur Rahman",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1725982672.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/md-tawsifur-rahman"
+      },
+      {
+        "name": "Arpita Mazumder",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699260103.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-electrical-electronic-engineering/arpita-mazumder"
+      }
+    ]
+  },
+  {
+    "code": "BBA",
+    "name": "Business Administration",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-business-administration",
+    "members": [
+      {
+        "name": "Professor Md. Taher Billal Khalifa Ph D",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/2cTVDvGEXzXajxCrm9NG_1790140779.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/professor-md-taher-billal-khalifa-ph-d-3"
+      },
+      {
+        "name": "Dr. Tofayel Ahmed",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/1728986282.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-tofayel-ahmed"
+      },
+      {
+        "name": "Dr. Md. Masud Rana",
+        "designation": "Professor and Dean",
+        "photo": "https://metrouni.edu.bd/images/1734979152.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-md-masud-rana-6"
+      },
+      {
+        "name": "Professor Dr. Mohammad Jamal Uddin",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/1788080746.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-mohammad-jamal-uddin"
+      },
+      {
+        "name": "Debashish Roy",
+        "designation": "Associate Professor and Head",
+        "photo": "https://metrouni.edu.bd/images/1699356867.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/debashish-roy-2"
+      },
+      {
+        "name": "Md. Ziaur Rahman",
+        "designation": "Associate Professor",
+        "photo": "https://metrouni.edu.bd/images/1768213429.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/md-ziaur-rahman"
+      },
+      {
+        "name": "Md. Gulam Mokta Dhir",
+        "designation": "Associate Professor",
+        "photo": "https://metrouni.edu.bd/images/1777878266.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/md-gulam-mokta-dhir"
+      },
+      {
+        "name": "Md. Alaul Haque",
+        "designation": "Associate Professor",
+        "photo": "https://metrouni.edu.bd/images/1726749188.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/md-alaul-haque-2"
+      },
+      {
+        "name": "Nishath Anjum",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1768213537.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/nishath-anjum"
+      },
+      {
+        "name": "Jace Saha",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1714413157.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/jace-saha"
+      },
+      {
+        "name": "Dr. Md Rezaul Haque",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1729934452.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-md-rezaul-haque"
+      },
+      {
+        "name": "Ashikur Rahman",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1706973447.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/ashikur-rahman"
+      },
+      {
+        "name": "Zarin Tasnim Ahmed Mahi",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708942893.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/zarin-tasnim-ahmed-mahi"
+      },
+      {
+        "name": "Faria Zahan Sarna",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1779270811.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/faria-zahan-sarna"
+      },
+      {
+        "name": "Mst. Khadija Aktar",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1779270851.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/mst-khadija-aktar"
+      },
+      {
+        "name": "Dr. Md. Monirul Islam",
+        "designation": "Professor (Guest Faculty)",
+        "photo": "https://metrouni.edu.bd/images/1699357473.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-md-monirul-islam"
+      },
+      {
+        "name": "Dr. Mohammad Shahidul Hoque",
+        "designation": "Professor (Guest Faculty)",
+        "photo": "https://metrouni.edu.bd/images/1699357504.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-mohammad-shahidul-hoque"
+      },
+      {
+        "name": "Dr. Fazle Elahi Md. Faisal",
+        "designation": "Professor (Guest Faculty)",
+        "photo": "https://metrouni.edu.bd/images/1699357539.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-fazle-elahi-md-faisal"
+      },
+      {
+        "name": "Dr. Mohammad Mizenur Rahman",
+        "designation": "Professor (Guest Faculty)",
+        "photo": "https://metrouni.edu.bd/images/1699357568.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-business-administration/dr-mohammad-mizenur-rahman"
+      }
+    ]
+  },
+  {
+    "code": "ECO",
+    "name": "Economics",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-economics",
+    "members": [
+      {
+        "name": "Md. Abdul Aziz",
+        "designation": "Professor Emeritus",
+        "photo": "https://metrouni.edu.bd/images/1699261431.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-economics/md-abdul-aziz"
+      },
+      {
+        "name": "Dr. Umme Humayara Manni",
+        "designation": "Associate Professor and Head",
+        "photo": "https://metrouni.edu.bd/images/1699261525.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-economics/dr-umme-humayara-manni"
+      },
+      {
+        "name": "Md Amzad Hossain",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1734006011.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-economics/md-amzad-hossain"
+      },
+      {
+        "name": "Chowdhury Mujaddid Ahmed",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1706973669.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-economics/chowdhury-mujaddid-ahmed"
+      },
+      {
+        "name": "Nourush Jahan",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699261603.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-economics/nourush-jahan"
+      },
+      {
+        "name": "Md Imran Hossain Milon",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1736842225.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-economics/md-imran-hossain-milon"
+      },
+      {
+        "name": "Muhtasim Fuad Ahmed",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1761024668.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-economics/muhtasim-fuad-ahmed"
+      }
+    ]
+  },
+  {
+    "code": "LAW",
+    "name": "Law & Justice",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-law-justice",
+    "members": [
+      {
+        "name": "Barrister Md. Arash Ali",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/1699355331.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/barrister-md-arash-ali"
+      },
+      {
+        "name": "Professor Sheikh Ashrafur Rahaman",
+        "designation": "Dean, School of Law",
+        "photo": "https://metrouni.edu.bd/images/1731259726.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/professor-sheikh-ashrafur-rahaman-5"
+      },
+      {
+        "name": "Gazi Saiful Hasan",
+        "designation": "Associate Professor and Head",
+        "photo": "https://metrouni.edu.bd/images/1795793084.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/gazi-saiful-hasan-4"
+      },
+      {
+        "name": "Dr. M. Z. Ashraful",
+        "designation": "Associate Professor",
+        "photo": "https://metrouni.edu.bd/images/1795793344.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/dr-m-z-ashraful-2"
+      },
+      {
+        "name": "Fatema Imrose",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1699355400.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/fatema-imrose"
+      },
+      {
+        "name": "Mitu Akther",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1795794327.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/mitu-akther"
+      },
+      {
+        "name": "Taspiea Mostofa",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1795793266.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/taspiea-mostofa"
+      },
+      {
+        "name": "Syeda Nazmur Siha Muna",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1699355437.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/syeda-nazmur-siha-muna"
+      },
+      {
+        "name": "Md. Sojibur Rahman",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1711994993.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/md-sojibur-rahman"
+      },
+      {
+        "name": "Ms. Mahmuda Sultana",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1708592337.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/ms-mahmuda-sultana"
+      },
+      {
+        "name": "Md. Sariful Islam",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/VxmAwRWsdJ5XAufA1f6n_1795863737.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/md-sariful-islam"
+      },
+      {
+        "name": "Md. Ohidur Rahman Choudhury",
+        "designation": "Guest Faculty",
+        "photo": "https://metrouni.edu.bd/images/1699355751.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/md-ohidur-rahman-choudhury"
+      },
+      {
+        "name": "Barrister Riashad Azim",
+        "designation": "Guest Faculty",
+        "photo": "https://metrouni.edu.bd/images/1699355776.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-law-justice/barrister-riashad-azim"
+      }
+    ]
+  },
+  {
+    "code": "ENG",
+    "name": "English",
+    "sourceUrl": "https://metrouni.edu.bd/sites/faculty-members/department-of-english",
+    "members": [
+      {
+        "name": "Professor Mohammad Ishrat Ibne Ismail",
+        "designation": "Professor",
+        "photo": "https://metrouni.edu.bd/images/1768203983.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/professor-mohammad-ishrat-ibne-ismail-4"
+      },
+      {
+        "name": "Dr. Mohammad Mostak Ahmed",
+        "designation": "Associate Professor and Dean, School of Humanities & Social Sciences",
+        "photo": "https://metrouni.edu.bd/images/1761024749.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/dr-mohammad-mostak-ahmed-4"
+      },
+      {
+        "name": "Anik Biswas",
+        "designation": "Associate Professor and Head",
+        "photo": "https://metrouni.edu.bd/images/1715752776.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/anik-biswas"
+      },
+      {
+        "name": "Sanjida Chowdhury",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/1699354413.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/sanjida-chowdhury"
+      },
+      {
+        "name": "Syed Nakib Sadi",
+        "designation": "Assistant Professor",
+        "photo": "https://metrouni.edu.bd/images/sHBI02Pls0UZ7duDbg3Z_1787831599.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/syed-nakib-sadi"
+      },
+      {
+        "name": "Abu Yousuf Musa",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1725982815.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/abu-yousuf-musa"
+      },
+      {
+        "name": "Noshin Tabassum",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1736759796.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/noshin-tabassum"
+      },
+      {
+        "name": "S K Shahriar",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1753692040.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/s-k-shahriar"
+      },
+      {
+        "name": "Nahida Sarker Nijhum",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1753692231.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/nahida-sarker-nijhum"
+      },
+      {
+        "name": "Nahida Sarkar",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1789121063.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/nahida-sarkar"
+      },
+      {
+        "name": "Md. Sadiq Al Muksit",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1789120973.jpeg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/md-sadiq-al-muksit"
+      },
+      {
+        "name": "Anwar Hossain",
+        "designation": "Lecturer",
+        "photo": "https://metrouni.edu.bd/images/1790684148.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/anwar-hossain"
+      },
+      {
+        "name": "Golam Rabbani",
+        "designation": "Assistant Professor (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699354434.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/golam-rabbani"
+      },
+      {
+        "name": "Tasnuva Tabassum",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699354821.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/tasnuva-tabassum"
+      },
+      {
+        "name": "Muhammad Shamsul Islam",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699354844.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/muhammad-shamsul-islam"
+      },
+      {
+        "name": "Md Mohi Uddin",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699355025.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/md-mohi-uddin"
+      },
+      {
+        "name": "Farhana Khanom Joly",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699354542.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/farhana-khanom-joly"
+      },
+      {
+        "name": "Sanjida Kalam",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699354711.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/sanjida-kalam"
+      },
+      {
+        "name": "Tanjim Nishat Farmi",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1699354766.jpg",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/tanjim-nishat-farmi"
+      },
+      {
+        "name": "Mouni Battacharjee",
+        "designation": "Lecturer (Study Leave)",
+        "photo": "https://metrouni.edu.bd/images/1713280476.png",
+        "profileUrl": "https://metrouni.edu.bd/sites/university/faculty-members/department-of-english/mouni-battacharjee"
+      }
+    ]
+  }
+]
