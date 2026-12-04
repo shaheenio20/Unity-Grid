@@ -27,6 +27,7 @@ import {
   Share2,
   Copy,
   Navigation,
+  MoreVertical,
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showAlert, showConfirmDelete, showToast } from "../../../lib/alerts";
@@ -110,6 +111,8 @@ export default function CrisisHub({ initialTab = "sos" }) {
   const [showFieldNoteModal, setShowFieldNoteModal] = useState(null);
   const [fieldNoteText, setFieldNoteText] = useState("");
   const [showHelplineModal, setShowHelplineModal] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [openShareId, setOpenShareId] = useState(null);
 
   // Forms
   const [donationForm, setDonationForm] = useState({
@@ -872,7 +875,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           </span>
                         </div>
 
-                        <div>
+                        <div className="flex items-center gap-1.5 relative">
                           {t.status === "Open" ? (
                             <span className="rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
                               <span className="size-1.5 rounded-full bg-rose-600" />
@@ -888,6 +891,85 @@ export default function CrisisHub({ initialTab = "sos" }) {
                               <CheckCircle2 size={11} className="text-emerald-600" />
                               <span>Rescued</span>
                             </span>
+                          )}
+
+                          {(isAdmin || isMember) && (
+                            <div className="relative">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenMenuId(openMenuId === t._id ? null : t._id)
+                                }
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                title="Ticket management actions"
+                              >
+                                <MoreVertical size={15} />
+                              </button>
+
+                              {openMenuId === t._id && (
+                                <div className="absolute right-0 top-8 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  {t.status === "Open" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleUpdateTicketStatus(t._id, "In Progress");
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2"
+                                    >
+                                      <Clock size={13} /> Dispatch Team
+                                    </button>
+                                  )}
+                                  {t.status === "In Progress" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleUpdateTicketStatus(t._id, "Resolved");
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                    >
+                                      <CheckCircle2 size={13} /> Mark Rescued
+                                    </button>
+                                  )}
+                                  {t.status === "Resolved" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleUpdateTicketStatus(t._id, "In Progress");
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                    >
+                                      <RefreshCw size={13} /> Reopen Ticket
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      setShowFieldNoteModal(t._id);
+                                      setFieldNoteText("");
+                                    }}
+                                    className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                  >
+                                    <Plus size={13} /> Add Field Note
+                                  </button>
+                                  {isAdmin && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleDeleteTicket(t._id);
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2"
+                                    >
+                                      <Trash2 size={13} /> Delete Ticket
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -950,108 +1032,63 @@ export default function CrisisHub({ initialTab = "sos" }) {
                       </div>
                     </div>
 
-                    {/* Card Actions Footer */}
-                    <div className="mt-5 pt-3 border-t border-slate-100 space-y-2">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {/* Card Actions Footer: Single Clean Row */}
+                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center gap-2 relative">
                         <a
                           href={`tel:${t.contactInfo}`}
-                          className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2 text-xs font-bold transition shadow-xs truncate"
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2 px-2.5 text-xs font-bold transition shadow-xs truncate"
                         >
-                          <Phone size={13} className="shrink-0" /> <span className="truncate">Call: {t.contactInfo}</span>
+                          <Phone size={13} className="shrink-0" />
+                          <span className="truncate">Call Now</span>
                         </a>
                         <button
                           type="button"
                           onClick={() => handleEmergencyChat(t)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#173b69] py-2 text-xs font-bold transition shadow-2xs truncate"
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-[#173b69] dark:text-blue-300 py-2 px-2.5 text-xs font-bold transition shadow-2xs truncate"
                           title="Start emergency live rescue coordination with dispatch admin"
                         >
                           <MessageSquare size={13} className="shrink-0" />
                           <span className="truncate">Live SOS Chat</span>
                         </button>
-                      </div>
 
-                      {/* 1-Tap Copy & WhatsApp Share Row */}
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleCopySosCard(t)}
-                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-1.5 px-2.5 text-[11px] font-bold transition"
-                          title="Copy formatted SOS card"
-                        >
-                          <Copy size={12} />
-                          <span>Copy SOS</span>
-                        </button>
-                        <a
-                          href={`https://wa.me/?text=${encodeURIComponent(formatSosShareText(t))}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-2.5 text-[11px] font-bold transition"
-                          title="Share SOS on WhatsApp"
-                        >
-                          <Share2 size={12} />
-                          <span>Share WhatsApp</span>
-                        </a>
-                      </div>
+                        <div className="relative shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenShareId(openShareId === t._id ? null : t._id)
+                            }
+                            className="size-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition"
+                            title="Share or copy SOS alert"
+                          >
+                            <Share2 size={14} />
+                          </button>
 
-                      {/* Member & Admin Management Controls */}
-                      {(isAdmin || isMember) && (
-                        <div className="pt-1 space-y-1.5">
-                          <div className="flex items-center gap-1.5">
-                            {t.status === "Open" && (
+                          {openShareId === t._id && (
+                            <div className="absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
                               <button
                                 type="button"
-                                onClick={() => handleUpdateTicketStatus(t._id, "In Progress")}
-                                className="flex-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 py-1.5 text-[11px] font-bold transition"
+                                onClick={() => {
+                                  setOpenShareId(null);
+                                  handleCopySosCard(t);
+                                }}
+                                className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
                               >
-                                Dispatch Team
+                                <Copy size={13} /> Copy SOS
                               </button>
-                            )}
-
-                            {t.status === "In Progress" && (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateTicketStatus(t._id, "Resolved")}
-                                className="flex-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 py-1.5 text-[11px] font-bold transition"
+                              <a
+                                href={`https://wa.me/?text=${encodeURIComponent(formatSosShareText(t))}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setOpenShareId(null)}
+                                className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
                               >
-                                Mark Rescued
-                              </button>
-                            )}
-
-                            {t.status === "Resolved" && (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateTicketStatus(t._id, "In Progress")}
-                                className="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 text-[11px] font-bold transition"
-                              >
-                                Reopen Ticket
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowFieldNoteModal(t._id);
-                                setFieldNoteText("");
-                              }}
-                              className="rounded-xl px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 text-[11px] font-bold transition"
-                              title="Add field update note"
-                            >
-                              + Note
-                            </button>
-
-                            {isAdmin && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteTicket(t._id)}
-                                className="rounded-xl px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 py-1.5 text-[11px] font-bold transition"
-                                title="Delete ticket"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            )}
-                          </div>
+                                <Share2 size={13} /> WhatsApp
+                              </a>
+                            </div>
+                          )}
                         </div>
-                      )}
+                      </div>
                     </div>
                   </div>
                 ))}
