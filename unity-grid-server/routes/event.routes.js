@@ -154,6 +154,8 @@ router.post(
         return res.status(404).json({ success: false, message: "Event not found." });
       }
 
+      if (event.status === "Cancelled" || event.status === "Completed") return res.status(400).json({ success: false, message: "Registration is closed for this event." });
+
       const userId = req.user.id || req.user._id;
 
       // Check if user is already registered as a volunteer

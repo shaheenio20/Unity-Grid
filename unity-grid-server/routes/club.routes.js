@@ -3,6 +3,8 @@ import { Club } from "../models/Club.js";
 import { Event } from "../models/Event.js";
 import { Department } from "../models/Department.js";
 import { requireRole } from "../middleware/requireRole.js";
+import { DepartmentMember } from "../models/DepartmentMember.js";
+import mongoose from "mongoose";
 
 const router = express.Router();
 
@@ -22,11 +24,25 @@ router.get("/", async (req, res) => {
       .sort({ name: 1 })
       .lean();
 
-    return res.json({ success: true, clubs });
+    const counts = await DepartmentMember.aggregate([{ $match: { type: "forum", clubId: { $in: clubs.map((club) => club._id) } } }, { $group: { _id: "$clubId", count: { $sum: 1 } } }]);
+    const countByClub = new Map(counts.map((entry) => [String(entry._id), entry.count]));
+    return res.json({ success: true, clubs: clubs.map((club) => ({ ...club, forumMemberCount: countByClub.get(String(club._id)) || 0 })) });
   } catch (error) {
     console.error("Error fetching clubs:", error);
     return res.status(500).json({ success: false, message: "Failed to fetch clubs." });
   }
+});
+
+// Public forum identity image used on event cards; member information stays private.
+router.get("/:clubId/logo", async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.clubId)) return res.sendStatus(404);
+    const club = await Club.findById(req.params.clubId).select("+forumLogo").lean();
+    const match = club?.forumLogo?.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return res.sendStatus(404);
+    res.set("Cache-Control", "no-cache");
+    return res.type(match[1]).send(Buffer.from(match[2], "base64"));
+  } catch { return res.sendStatus(500); }
 });
 
 // GET /api/clubs/:clubId - Public

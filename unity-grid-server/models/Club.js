@@ -19,6 +19,7 @@ const clubSchema = new mongoose.Schema(
     },
     description: { type: String, default: "" },
     logo: { type: String, default: "" },
+    forumLogo: { type: String, default: "", maxlength: 1400000, select: false },
     committee: [committeeMemberSchema],
   },
   { timestamps: true }

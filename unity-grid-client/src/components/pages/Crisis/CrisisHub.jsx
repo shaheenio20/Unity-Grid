@@ -22,8 +22,11 @@ import {
   MessageSquare,
   Waves,
   Droplets,
-  Leaf,
   PhoneCall,
+  Share2,
+  Copy,
+  Navigation,
+  MoreVertical,
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showAlert, showConfirmDelete, showToast } from "../../../lib/alerts";
@@ -98,6 +101,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
   const [parsing, setParsing] = useState(false);
   const [parsedData, setParsedData] = useState(null);
   const [submittingTicket, setSubmittingTicket] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
 
   // Modals State
   const [showDonateModal, setShowDonateModal] = useState(false);
@@ -106,6 +110,8 @@ export default function CrisisHub({ initialTab = "sos" }) {
   const [showFieldNoteModal, setShowFieldNoteModal] = useState(null);
   const [fieldNoteText, setFieldNoteText] = useState("");
   const [showHelplineModal, setShowHelplineModal] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [openShareId, setOpenShareId] = useState(null);
 
   // Forms
   const [donationForm, setDonationForm] = useState({
@@ -209,6 +215,69 @@ export default function CrisisHub({ initialTab = "sos" }) {
   const handleApplyPreset = (presetText) => {
     setRawText(presetText);
     setParsedData(null);
+  };
+
+  const handleAttachGpsToSos = () => {
+    if (!navigator.geolocation) {
+      showToast.error("Your browser does not support GPS location.");
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
+        setRawText((prev) =>
+          prev.includes("maps.google.com")
+            ? prev
+            : `${prev ? prev.trim() + "\n" : ""}📍 Live GPS: ${mapLink}`
+        );
+        if (parsedData) {
+          setParsedData((prev) =>
+            prev
+              ? {
+                ...prev,
+                location: prev.location.includes("maps.google.com")
+                  ? prev.location
+                  : `${prev.location} (GPS: ${mapLink})`,
+              }
+              : prev
+          );
+        }
+        setLocatingGps(false);
+        showToast.success("Live GPS coordinates attached!");
+      },
+      () => {
+        setLocatingGps(false);
+        showToast.error("Location permission denied or unavailable.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const extractMapUrl = (ticket) => {
+    const combined = `${ticket.location || ""} ${ticket.rawText || ""}`;
+    const match = combined.match(/https:\/\/maps\.google\.com\/\?q=[^\s)]+/);
+    return match ? match[0] : null;
+  };
+
+  const formatSosShareText = (t) =>
+    `🚨 FLOOD / DISASTER SOS (${t.urgency})\n` +
+    `Zone: ${t.zone}\n` +
+    `Location: ${t.location}\n` +
+    `Stranded: ${t.peopleCount} ${t.peopleCount > 1 ? "People" : "Person"}\n` +
+    `Needs: ${t.needs || "Rescue & Relief"}\n` +
+    `Contact: ${t.contactInfo}\n` +
+    `Live Board: ${window.location.origin}/crisis`;
+
+  const handleCopySosCard = async (t) => {
+    try {
+      await navigator.clipboard.writeText(formatSosShareText(t));
+      showToast.success("SOS alert copied! Ready to paste on WhatsApp/Facebook.");
+    } catch {
+      showToast.error("Could not copy automatically.");
+    }
   };
 
   const handleSubmitParsedTicket = async (e) => {
@@ -460,42 +529,44 @@ export default function CrisisHub({ initialTab = "sos" }) {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans pb-24">
       {/* ──────────────── 1. HERO & EMERGENCY STATUS BANNER ──────────────── */}
-      <section className="bg-gradient-to-b from-[#1c131a] via-[#2a1724] to-[#1a1218] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-rose-900/40 shadow-xl">
-        <div className="max-w-6xl mx-auto">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#eef4ff] via-[#f8fafc] to-[#ecfdf5] dark:from-[#090d1a] dark:via-[#0f172a] dark:to-[#0b1f24] text-slate-900 dark:text-white pt-10 pb-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="absolute -top-12 right-1/4 size-80 rounded-full bg-blue-500/10 dark:bg-teal-500/15 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-12 left-10 size-72 rounded-full bg-rose-500/10 dark:bg-rose-500/15 blur-3xl pointer-events-none animate-float-slower" />
+        <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               {/* Emergency High Priority Pill */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold mb-3 backdrop-blur-xs">
-                <span className="size-2 rounded-full bg-rose-400 animate-ping" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold mb-3 shadow-2xs">
+                <span className="size-2 rounded-full bg-rose-500 animate-ping" />
                 <span>Emergency Crisis & Disaster Hub</span>
-                <span className="text-rose-400">·</span>
-                <span className="text-white text-[11px] font-semibold">Sylhet Flood Relief Drive</span>
+                <span className="text-rose-300 dark:text-rose-400">·</span>
+                <span className="text-slate-700 dark:text-white text-[11px] font-semibold">Sylhet Flood Relief Drive</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
                 <span>Crisis Command & Relief Hub</span>
-                <AlertTriangle className="text-rose-500 fill-rose-500/20" size={32} />
+                <AlertTriangle className="text-rose-600 dark:text-rose-400" size={30} />
               </h1>
 
-              <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+              <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
                 Coordinating rapid search and rescue operations, AI-parsed emergency SOS tickets, and 100% transparent public relief fund accounting for Metropolitan University and greater Sylhet.
               </p>
             </div>
 
             {/* Quick Emergency Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href={`tel:${systemSetting.emergencyHotline}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-white text-rose-900 hover:bg-rose-50 px-4 py-2.5 text-xs font-black shadow-lg shadow-black/30 transition active:scale-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-bold shadow-xs transition active:scale-95"
               >
-                <Phone size={15} className="text-rose-600" />
+                <Phone size={15} className="text-rose-600 dark:text-rose-400" />
                 <span>Helpline: {systemSetting.emergencyHotline}</span>
               </a>
 
               <button
                 type="button"
                 onClick={() => handleTabChange("parser")}
-                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 text-xs font-bold shadow-lg shadow-rose-950/40 transition active:scale-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white px-4 py-2.5 text-xs font-bold shadow-sm transition active:scale-95"
               >
                 <Sparkles size={15} />
                 <span>Post SOS with AI</span>
@@ -504,7 +575,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
               <button
                 type="button"
                 onClick={() => setShowDonateModal(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold shadow-lg shadow-emerald-950/40 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm shadow-emerald-600/20 transition active:scale-95"
               >
                 <DollarSign size={15} />
                 <span>Donate to Relief</span>
@@ -513,59 +584,59 @@ export default function CrisisHub({ initialTab = "sos" }) {
           </div>
 
           {/* KPI Ribbon */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-rose-900/40">
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-rose-300 flex items-center gap-1">
+          <div className="ug-stagger grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="ug-card-lift rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300 flex items-center gap-1">
                 <AlertTriangle size={12} /> Active SOS Tickets
               </p>
-              <p className="text-2xl font-black text-white mt-1">{openTicketsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">{inProgressTicketsCount} Team Dispatched</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{openTicketsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{inProgressTicketsCount} Team Dispatched</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1">
+            <div className="ug-card-lift rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-300 flex items-center gap-1">
                 <CheckCircle2 size={12} /> Rescued & Resolved
               </p>
-              <p className="text-2xl font-black text-white mt-1">{resolvedTicketsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Verified Safe</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{resolvedTicketsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Verified Safe</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-300">
+            <div className="ug-card-lift rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Total Relief Raised
               </p>
-              <p className="text-2xl font-black text-white mt-1">৳{ledgerSummary.totalDonations.toLocaleString()}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">{ledgerSummary.donationsCount} Contributors</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">৳{ledgerSummary.totalDonations.toLocaleString()}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{ledgerSummary.donationsCount} Contributors</p>
             </div>
 
-            <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+            <div className="ug-card-lift rounded-2xl bg-emerald-50/90 dark:bg-emerald-500/10 border border-emerald-200/90 dark:border-emerald-500/20 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                 Available Relief Fund
               </p>
-              <p className="text-2xl font-black text-emerald-300 mt-1">
+              <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
                 ৳{ledgerSummary.balance.toLocaleString()}
               </p>
-              <p className="text-[10px] text-emerald-400/80 mt-0.5">
+              <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
                 ৳{ledgerSummary.totalExpenses.toLocaleString()} Deployed
               </p>
             </div>
           </div>
 
-          {/* ──────────────── RIVER BASIN & ECO-DISASTER HAZARD WATCH (Theme: Environment & Responsible Living) ──────────────── */}
-          <div className="mt-6 p-4 rounded-2xl bg-slate-900/85 dark:bg-slate-900 border border-teal-500/30 backdrop-blur-md shadow-lg">
+          {/* ──────────────── RIVER BASIN & ECO-DISASTER HAZARD WATCH ──────────────── */}
+          <div className="mt-6 p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-teal-500/30 backdrop-blur-md shadow-xs">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center shrink-0 border border-teal-500/30">
+                <div className="size-9 rounded-xl bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0 border border-teal-200 dark:border-teal-500/30">
                   <Waves size={18} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-teal-400 animate-ping" />
-                    <span className="text-xs font-black uppercase tracking-wider text-teal-300">
+                    <span className="size-2 rounded-full bg-teal-500 animate-ping" />
+                    <span className="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">
                       River Basin & Eco-Hazard Watch (Sylhet Catchment)
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
                     Live hydrological flood telemetry, river basin safety levels & safe water hygiene advisory
                   </p>
                 </div>
@@ -574,38 +645,38 @@ export default function CrisisHub({ initialTab = "sos" }) {
               {/* Water Levels with Visual Gauge Meters & Eco Alert */}
               <div className="flex items-center gap-2.5 flex-wrap text-xs">
                 {/* Surma River Gauge */}
-                <div className="bg-white/5 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-white/10 dark:border-slate-700/60 min-w-[130px]">
+                <div className="bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 min-w-[140px]">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-300 font-bold">Surma River:</span>
-                    <span className="font-mono font-black text-amber-300">11.45m</span>
+                    <span className="text-slate-700 dark:text-slate-300 font-bold">Surma River:</span>
+                    <span className="font-mono font-black text-amber-600 dark:text-amber-300">11.45m</span>
                   </div>
-                  <div className="w-full bg-white/10 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
-                    <div className="bg-amber-400 h-full rounded-full transition-all duration-500 w-[76%]" />
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
+                    <div className="ug-shimmer-bar bg-amber-500 h-full rounded-full transition-all duration-500 w-[76%]" />
                   </div>
-                  <div className="flex justify-between text-[9px] text-amber-300/80 mt-0.5">
+                  <div className="flex justify-between gap-2 text-[9px] text-amber-700 dark:text-amber-300/80 mt-0.5">
                     <span>Warning: 10.8m</span>
                     <span className="font-bold">Caution (76%)</span>
                   </div>
                 </div>
 
                 {/* Kushiyara River Gauge */}
-                <div className="bg-white/5 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-white/10 dark:border-slate-700/60 min-w-[130px]">
+                <div className="bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 min-w-[140px]">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-300 font-bold">Kushiyara:</span>
-                    <span className="font-mono font-black text-emerald-300">12.10m</span>
+                    <span className="text-slate-700 dark:text-slate-300 font-bold">Kushiyara:</span>
+                    <span className="font-mono font-black text-emerald-600 dark:text-emerald-300">12.10m</span>
                   </div>
-                  <div className="w-full bg-white/10 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
-                    <div className="bg-emerald-400 h-full rounded-full transition-all duration-500 w-[48%]" />
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
+                    <div className="ug-shimmer-bar bg-emerald-500 h-full rounded-full transition-all duration-500 w-[48%]" />
                   </div>
-                  <div className="flex justify-between text-[9px] text-emerald-300/80 mt-0.5">
+                  <div className="flex justify-between gap-2 text-[9px] text-emerald-700 dark:text-emerald-300/80 mt-0.5">
                     <span>Danger: 13.5m</span>
                     <span className="font-bold">Normal (48%)</span>
                   </div>
                 </div>
 
                 {/* Eco Hygiene Pill */}
-                <div className="flex items-center gap-1.5 bg-teal-500/15 text-teal-300 px-3 py-2 rounded-xl border border-teal-500/30 text-xs font-semibold">
-                  <Droplets size={13} className="text-teal-300 shrink-0" />
+                <div className="flex items-center gap-1.5 bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300 px-3 py-2 rounded-xl border border-teal-200 dark:border-teal-500/30 text-xs font-semibold">
+                  <Droplets size={13} className="text-teal-600 dark:text-teal-300 shrink-0" />
                   <span>Eco-Hygiene: Boil water 10+ mins</span>
                 </div>
 
@@ -613,7 +684,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 <button
                   type="button"
                   onClick={() => setShowHelplineModal(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs shrink-0"
                 >
                   <PhoneCall size={13} />
                   <span>Civic Helplines</span>
@@ -631,13 +702,12 @@ export default function CrisisHub({ initialTab = "sos" }) {
             <button
               type="button"
               onClick={() => handleTabChange("sos")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${
-                activeTab === "sos"
-                  ? "bg-rose-700 text-white shadow-xs"
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${activeTab === "sos"
+                  ? "bg-[#173b69] text-white shadow-xs"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-              }`}
+                }`}
             >
-              <AlertTriangle size={14} className={activeTab === "sos" ? "text-white" : "text-rose-600"} />
+              <AlertTriangle size={14} className={activeTab === "sos" ? "text-rose-300" : "text-rose-600"} />
               <span>Live SOS Rescue Board</span>
               <span className="rounded-full bg-black/20 px-1.5 py-0.2 text-[10px] font-black">
                 {tickets.length}
@@ -647,11 +717,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
             <button
               type="button"
               onClick={() => handleTabChange("parser")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${
-                activeTab === "parser"
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${activeTab === "parser"
                   ? "bg-[#173b69] text-white shadow-xs"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-              }`}
+                }`}
             >
               <Sparkles size={14} className={activeTab === "parser" ? "text-amber-300" : "text-blue-600"} />
               <span>AI SOS Parser Console</span>
@@ -660,11 +729,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
             <button
               type="button"
               onClick={() => handleTabChange("ledger")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${
-                activeTab === "ledger"
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${activeTab === "ledger"
                   ? "bg-emerald-700 text-white shadow-xs"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-              }`}
+                }`}
             >
               <Receipt size={14} className={activeTab === "ledger" ? "text-white" : "text-emerald-600"} />
               <span>Public Relief Ledger</span>
@@ -702,11 +770,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                     key={z}
                     type="button"
                     onClick={() => setSelectedZone(z)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition shrink-0 ${
-                      selectedZone === z
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition shrink-0 ${selectedZone === z
                         ? "bg-slate-800 text-white"
                         : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200"
-                    }`}
+                      }`}
                   >
                     {z}
                   </button>
@@ -722,11 +789,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                       key={st}
                       type="button"
                       onClick={() => setSelectedStatus(st)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        selectedStatus === st
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${selectedStatus === st
                           ? "bg-rose-700 text-white"
                           : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
+                        }`}
                     >
                       {st}
                     </button>
@@ -740,11 +806,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                       key={urg}
                       type="button"
                       onClick={() => setSelectedUrgency(urg)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        selectedUrgency === urg
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${selectedUrgency === urg
                           ? "bg-slate-900 text-white"
                           : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
+                        }`}
                     >
                       {urg}
                     </button>
@@ -775,28 +840,26 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="ug-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {filteredTickets.map((t) => (
                   <div
                     key={t._id}
-                    className={`rounded-3xl border bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between ${
-                      t.urgency === "Critical" && t.status === "Open"
+                    className={`ug-card-lift animate-fade-up rounded-3xl border bg-white p-5 shadow-xs flex flex-col justify-between ${t.urgency === "Critical" && t.status === "Open"
                         ? "border-rose-300 ring-2 ring-rose-500/10"
                         : "border-slate-200"
-                    }`}
+                      }`}
                   >
                     <div>
                       {/* Card Header: Urgency & Status */}
                       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
-                              t.urgency === "Critical"
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${t.urgency === "Critical"
                                 ? "bg-rose-100 text-rose-800 border border-rose-300 animate-pulse"
                                 : t.urgency === "High"
-                                ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                : "bg-blue-50 text-blue-800 border border-blue-200"
-                            }`}
+                                  ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                  : "bg-blue-50 text-blue-800 border border-blue-200"
+                              }`}
                           >
                             {t.urgency}
                           </span>
@@ -805,7 +868,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           </span>
                         </div>
 
-                        <div>
+                        <div className="flex items-center gap-1.5 relative">
                           {t.status === "Open" ? (
                             <span className="rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
                               <span className="size-1.5 rounded-full bg-rose-600" />
@@ -821,6 +884,85 @@ export default function CrisisHub({ initialTab = "sos" }) {
                               <CheckCircle2 size={11} className="text-emerald-600" />
                               <span>Rescued</span>
                             </span>
+                          )}
+
+                          {(isAdmin || isMember) && (
+                            <div className="relative">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenMenuId(openMenuId === t._id ? null : t._id)
+                                }
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                title="Ticket management actions"
+                              >
+                                <MoreVertical size={15} />
+                              </button>
+
+                              {openMenuId === t._id && (
+                                <div className="animate-pop-in absolute right-0 top-8 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  {t.status === "Open" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleUpdateTicketStatus(t._id, "In Progress");
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2"
+                                    >
+                                      <Clock size={13} /> Dispatch Team
+                                    </button>
+                                  )}
+                                  {t.status === "In Progress" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleUpdateTicketStatus(t._id, "Resolved");
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                    >
+                                      <CheckCircle2 size={13} /> Mark Rescued
+                                    </button>
+                                  )}
+                                  {t.status === "Resolved" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleUpdateTicketStatus(t._id, "In Progress");
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                    >
+                                      <RefreshCw size={13} /> Reopen Ticket
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      setShowFieldNoteModal(t._id);
+                                      setFieldNoteText("");
+                                    }}
+                                    className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                  >
+                                    <Plus size={13} /> Add Field Note
+                                  </button>
+                                  {isAdmin && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleDeleteTicket(t._id);
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2"
+                                    >
+                                      <Trash2 size={13} /> Delete Ticket
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -868,88 +1010,78 @@ export default function CrisisHub({ initialTab = "sos" }) {
                             </p>
                           </div>
                         )}
+
+                        {extractMapUrl(t) && (
+                          <a
+                            href={extractMapUrl(t)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50 text-[11px] font-bold hover:underline"
+                          >
+                            <Navigation size={11} />
+                            <span>Open Exact GPS Map</span>
+                          </a>
+                        )}
                       </div>
                     </div>
 
-                    {/* Card Actions Footer */}
-                    <div className="mt-5 pt-3 border-t border-slate-100 space-y-2">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {/* Card Actions Footer: Single Clean Row */}
+                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center gap-2 relative">
                         <a
                           href={`tel:${t.contactInfo}`}
-                          className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2 text-xs font-bold transition shadow-xs truncate"
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-2.5 text-xs font-bold transition shadow-xs truncate"
                         >
-                          <Phone size={13} className="shrink-0" /> <span className="truncate">Call: {t.contactInfo}</span>
+                          <Phone size={13} className="shrink-0" />
+                          <span className="truncate">Call Now</span>
                         </a>
                         <button
                           type="button"
                           onClick={() => handleEmergencyChat(t)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#173b69] py-2 text-xs font-bold transition shadow-2xs truncate"
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-[#173b69] dark:text-blue-300 py-2 px-2.5 text-xs font-bold transition shadow-2xs truncate"
                           title="Start emergency live rescue coordination with dispatch admin"
                         >
                           <MessageSquare size={13} className="shrink-0" />
                           <span className="truncate">Live SOS Chat</span>
                         </button>
-                      </div>
 
-                      {/* Member & Admin Management Controls */}
-                      {(isAdmin || isMember) && (
-                        <div className="pt-1 space-y-1.5">
-                          <div className="flex items-center gap-1.5">
-                            {t.status === "Open" && (
+                        <div className="relative shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenShareId(openShareId === t._id ? null : t._id)
+                            }
+                            className="size-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition"
+                            title="Share or copy SOS alert"
+                          >
+                            <Share2 size={14} />
+                          </button>
+
+                          {openShareId === t._id && (
+                            <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
                               <button
                                 type="button"
-                                onClick={() => handleUpdateTicketStatus(t._id, "In Progress")}
-                                className="flex-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 py-1.5 text-[11px] font-bold transition"
+                                onClick={() => {
+                                  setOpenShareId(null);
+                                  handleCopySosCard(t);
+                                }}
+                                className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
                               >
-                                Dispatch Team
+                                <Copy size={13} /> Copy SOS
                               </button>
-                            )}
-
-                            {t.status === "In Progress" && (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateTicketStatus(t._id, "Resolved")}
-                                className="flex-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 py-1.5 text-[11px] font-bold transition"
+                              <a
+                                href={`https://wa.me/?text=${encodeURIComponent(formatSosShareText(t))}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setOpenShareId(null)}
+                                className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
                               >
-                                Mark Rescued
-                              </button>
-                            )}
-
-                            {t.status === "Resolved" && (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateTicketStatus(t._id, "In Progress")}
-                                className="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 text-[11px] font-bold transition"
-                              >
-                                Reopen Ticket
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setShowFieldNoteModal(t._id);
-                                setFieldNoteText("");
-                              }}
-                              className="rounded-xl px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 text-[11px] font-bold transition"
-                              title="Add field update note"
-                            >
-                              + Note
-                            </button>
-
-                            {isAdmin && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteTicket(t._id)}
-                                className="rounded-xl px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 py-1.5 text-[11px] font-bold transition"
-                                title="Delete ticket"
-                              >
-                                <Trash2 size={13} />
-                              </button>
-                            )}
-                          </div>
+                                <Share2 size={13} /> WhatsApp
+                              </a>
+                            </div>
+                          )}
                         </div>
-                      )}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -1006,7 +1138,17 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 />
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleAttachGpsToSos}
+                  disabled={locatingGps}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3.5 py-2 text-xs font-bold transition disabled:opacity-50"
+                >
+                  <Navigation size={13} className={locatingGps ? "animate-spin" : ""} />
+                  <span>{locatingGps ? "Detecting GPS..." : "Attach My Live GPS"}</span>
+                </button>
+
                 <button
                   type="button"
                   disabled={parsing || !rawText.trim()}
@@ -1206,11 +1348,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 <button
                   type="button"
                   onClick={() => setLedgerView("expenses")}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${
-                    ledgerView === "expenses"
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${ledgerView === "expenses"
                       ? "bg-slate-800 text-white"
                       : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                    }`}
                 >
                   <Receipt size={13} />
                   <span>Itemized Expenses & Receipts ({expenses.length})</span>
@@ -1219,11 +1360,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 <button
                   type="button"
                   onClick={() => setLedgerView("donations")}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${
-                    ledgerView === "donations"
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${ledgerView === "donations"
                       ? "bg-slate-800 text-white"
                       : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                    }`}
                 >
                   <DollarSign size={13} />
                   <span>Donation Feed ({donations.length})</span>

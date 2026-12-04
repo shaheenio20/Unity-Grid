@@ -5,46 +5,34 @@ const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export const useCurrentUser = () => {
   const { data: session, isPending } = authClient.useSession();
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
+  const sessionId = session?.user?.id || session?.user?._id || null;
+  const sessionKey = sessionId ? `${sessionId}:${session?.session?.id || session?.session?.token || ""}` : null;
+  const [result, setResult] = useState({ sessionId: null, user: null, error: "" });
   useEffect(() => {
-    if (isPending) return;
-
-    if (!session?.user) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
-
-    // Fetch fresh user data from /api/me to guarantee real-time role accuracy
-    fetch(`${API_BASE}/api/me`, { credentials: "include" })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.user) {
-          setUser(data.user);
-        } else {
-          setUser(session.user);
-        }
-      })
-      .catch(() => {
-        setUser(session.user);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, [session, isPending]);
-
-  const isAdmin = user?.role === "Admin";
-  const isMember = user?.role === "Member" || user?.role === "Admin";
-
+    if (isPending || !sessionId) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/me`, { credentials: "include", cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok || !data.success || !data.user) throw new Error("Account verification failed.");
+        if (active) setResult({ sessionId: sessionKey, user: data.user, error: "" });
+      } catch {
+        if (active) setResult({ sessionId: sessionKey, user: null, error: "Could not verify your account. Please refresh and try again." });
+      }
+    };
+    refresh();
+    window.addEventListener("unitygrid:profile-updated", refresh);
+    return () => { active = false; window.removeEventListener("unitygrid:profile-updated", refresh); };
+  }, [sessionId, sessionKey, isPending]);
+  const matchesSession = Boolean(sessionKey && result.sessionId === sessionKey);
+  const user = matchesSession ? result.user : null;
   return {
-    session,
-    user,
+    session, user,
     role: user?.role || "Guest",
-    isAdmin,
-    isMember,
-    loading: isPending || loading,
+    isAdmin: user?.role === "Admin",
+    isMember: user?.role === "Member" || user?.role === "Admin",
+    loading: isPending || Boolean(sessionId && !matchesSession),
+    error: matchesSession ? result.error : "",
   };
 };
-

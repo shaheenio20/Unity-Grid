@@ -175,35 +175,35 @@ function Home() {
   return (
     <main className="bg-[#f8fafc] text-slate-800 font-sans pb-24">
       {/* ──────────────── 1. HERO SECTION ──────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#101b33] via-[#16274b] to-[#111f3d] text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-xl">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#e8f0fe] via-[#f8fafc] to-[#ffeef0] dark:from-[#090d1a] dark:via-[#111b36] dark:to-[#1a1124] text-slate-900 dark:text-white pt-12 pb-24 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
         {/* Subtle Ambient Glows */}
-        <div className="absolute top-0 right-1/4 size-96 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-10 size-80 rounded-full bg-red-600/10 blur-3xl pointer-events-none" />
+        <div className="absolute -top-12 right-1/5 size-96 rounded-full bg-blue-500/15 dark:bg-blue-500/20 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-16 left-8 size-80 rounded-full bg-rose-500/15 dark:bg-rose-500/20 blur-3xl pointer-events-none animate-float-slower" />
 
-        <div className="max-w-6xl mx-auto relative z-10">
+        <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left Column: Headlines & CTAs */}
             <div className="lg:col-span-7 space-y-6">
               {/* Dynamic Live Ticker / Pill */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold backdrop-blur-md transition">
-                <span className="size-2 rounded-full bg-red-400 animate-ping" />
-                <span className="text-red-300 font-bold">Live Campus Network</span>
-                <span className="text-slate-400">·</span>
-                <span className="text-slate-200 text-[11px]">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-slate-200 dark:border-white/20 text-xs font-semibold backdrop-blur-md shadow-2xs transition">
+                <span className="size-2 rounded-full bg-red-500 animate-ping" />
+                <span className="text-red-600 dark:text-red-300 font-bold">Live Campus Network</span>
+                <span className="text-slate-300 dark:text-slate-500">·</span>
+                <span className="text-slate-700 dark:text-slate-200 text-[11px]">
                   {activeRequestsCount > 0
                     ? `${activeRequestsCount} Urgent Blood Request${activeRequestsCount > 1 ? "s" : ""} Active`
                     : "Connecting Campus Clubs & Humanitarian Support"}
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-5xl font-black tracking-tight leading-[1.15] text-white">
+              <h1 className="text-3xl sm:text-5xl lg:text-5xl font-black tracking-tight leading-[1.15] text-slate-900 dark:text-white">
                 Stronger campus communities{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-rose-300 to-amber-300">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#173b69] via-blue-600 to-teal-500 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-300">
                   start here.
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
                 UnityGrid connects Metropolitan University students, academic clubs, and humanitarian logistics — making it effortless to participate in campus life and save lives during emergencies.
               </p>
 
@@ -211,24 +211,24 @@ function Home() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   to="/blood"
-                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-lg shadow-red-900/40 transition active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-lg shadow-blue-950/20 transition active:scale-95"
                 >
-                  <Droplet size={16} className="fill-white" />
+                  <Droplet size={16} className="text-red-400 fill-red-400" />
                   <span>Blood Network</span>
                   <ArrowRight size={14} />
                 </Link>
 
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white px-5 py-3 text-xs sm:text-sm font-bold border border-white/20 backdrop-blur-xs transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 text-slate-800 dark:text-white px-5 py-3 text-xs sm:text-sm font-bold border border-slate-200 dark:border-white/20 shadow-2xs backdrop-blur-xs transition"
                 >
-                  <Calendar size={16} />
+                  <Calendar size={16} className="text-blue-600 dark:text-blue-300" />
                   <span>Campus Events</span>
                 </Link>
 
                 <Link
                   to="/departments"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 px-4 py-3 text-xs sm:text-sm font-semibold border border-slate-700 transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900/5 dark:bg-slate-800/80 hover:bg-slate-900/10 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 px-4 py-3 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 transition"
                 >
                   <Building2 size={16} />
                   <span>Clubs & Societies</span>
@@ -236,19 +236,19 @@ function Home() {
               </div>
 
               {/* Verified Trust Strip */}
-              <div className="pt-4 flex items-center gap-4 text-xs text-slate-400">
+              <div className="pt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
                 <div className="flex items-center gap-1.5">
-                  <ShieldCheck size={16} className="text-emerald-400" />
+                  <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
                   <span>90-Day Cooldown Safe</span>
                 </div>
                 <span>•</span>
                 <div className="flex items-center gap-1.5">
-                  <Award size={16} className="text-amber-400" />
+                  <Award size={16} className="text-amber-500 dark:text-amber-400" />
                   <span>376+ Sylhet Donors</span>
                 </div>
                 <span>•</span>
                 <div className="flex items-center gap-1.5">
-                  <Sparkles size={16} className="text-blue-400" />
+                  <Sparkles size={16} className="text-blue-600 dark:text-blue-400" />
                   <span>Real-Time Updates</span>
                 </div>
               </div>
@@ -257,54 +257,54 @@ function Home() {
             {/* Right Column: Hero Graphic & Quick Interactive Card */}
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative w-full max-w-md">
-                <div className="rounded-3xl bg-gradient-to-br from-white/10 to-white/5 border border-white/15 p-6 backdrop-blur-xl shadow-2xl space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                <div className="ug-card-lift rounded-3xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/15 p-6 backdrop-blur-xl shadow-xl space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
                     <div className="flex items-center gap-2.5">
                       <div className="size-9 rounded-xl bg-red-600 flex items-center justify-center text-white shadow-md">
                         <Droplet size={18} className="fill-white" />
                       </div>
                       <div>
-                        <p className="text-xs font-black text-white">Emergency Logistics Hub</p>
-                        <p className="text-[10px] text-slate-400">Metropolitan University, Sylhet</p>
+                        <p className="text-xs font-black text-slate-900 dark:text-white">Emergency Logistics Hub</p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400">Metropolitan University, Sylhet</p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
+                    <span className="rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
                       Online
                     </span>
                   </div>
 
                   {/* Featured Preview Item inside Hero */}
-                  <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                  <div className="rounded-2xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 p-3.5 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                         Top Campus Priority
                       </span>
-                      <span className="text-[10px] font-bold text-red-300 bg-red-500/20 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-500/20 px-2 py-0.5 rounded-md">
                         24/7 Response
                       </span>
                     </div>
-                    <p className="text-xs font-bold text-white">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">
                       Verified Voluntary Blood Directory & Student Club Management
                     </p>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       Instant matching with eligible donors on campus and across Sylhet division hospitals.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 pt-1">
-                    <div className="rounded-xl bg-white/5 p-3 border border-white/10 text-center">
+                    <div className="rounded-xl bg-slate-50 dark:bg-white/5 p-3 border border-slate-200/70 dark:border-white/10 text-center">
                       <p className="text-[10px] font-black uppercase text-slate-400">Sylhet Donors</p>
-                      <p className="text-lg font-black text-white mt-0.5">376+</p>
+                      <p className="text-lg font-black text-slate-900 dark:text-white mt-0.5">376+</p>
                     </div>
-                    <div className="rounded-xl bg-white/5 p-3 border border-white/10 text-center">
+                    <div className="rounded-xl bg-slate-50 dark:bg-white/5 p-3 border border-slate-200/70 dark:border-white/10 text-center">
                       <p className="text-[10px] font-black uppercase text-slate-400">Active Societies</p>
-                      <p className="text-lg font-black text-white mt-0.5">{totalClubsCount}</p>
+                      <p className="text-lg font-black text-slate-900 dark:text-white mt-0.5">{totalClubsCount}</p>
                     </div>
                   </div>
 
                   <Link
                     to="/blood"
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600/90 hover:bg-red-600 text-white py-2.5 text-xs font-bold transition shadow-xs"
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white py-2.5 text-xs font-bold transition shadow-xs"
                   >
                     <span>Check Emergency Donors</span>
                     <ChevronRight size={14} />
@@ -315,45 +315,52 @@ function Home() {
           </div>
 
           {/* ──────────────── 2. QUICK IMPACT STATS BAR ──────────────── */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-12 pt-8 border-t border-slate-700/60">
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+          <div className="ug-stagger grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-12 pt-8 border-t border-slate-200/80 dark:border-slate-700/60">
+            <div className="ug-card-lift rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Verified Donors
               </p>
-              <p className="text-2xl font-black text-white mt-1">{totalDonorsCount}+</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Campus & Sylhet Regional</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalDonorsCount}+</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Campus & Sylhet Regional</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+            <div className="ug-card-lift rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Active Clubs & Forums
               </p>
-              <p className="text-2xl font-black text-white mt-1">{totalClubsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Across {departments.length || 3} Departments</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalClubsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Across {departments.length || 3} Departments</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+            <div className="ug-card-lift rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Events & Contests
               </p>
-              <p className="text-2xl font-black text-white mt-1">{totalEventsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Hackathons & Fests</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalEventsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Hackathons & Fests</p>
             </div>
 
-            <div className="rounded-2xl bg-red-500/10 border border-red-500/20 p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-red-300 flex items-center gap-1">
-                <AlertTriangle size={12} /> Active Blood Needs
-              </p>
-              <p className="text-2xl font-black text-white mt-1">{activeRequestsCount}</p>
-              <p className="text-[10px] text-red-300/80 mt-0.5">Updated in real-time</p>
-            </div>
+            <Link
+              to="/blood"
+              className="group ug-card-lift rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-blue-300 dark:hover:border-blue-500/40 p-4 shadow-2xs block"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-red-500 animate-ping" />
+                  <span>Active Blood Needs</span>
+                </p>
+                <ArrowRight size={13} className="text-slate-400 group-hover:text-[#173b69] dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition" />
+              </div>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{activeRequestsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Live urgent cases · Tap to view</p>
+            </Link>
           </div>
         </div>
       </section>
 
       {/* ──────────────── THEME 02: CONNECT COMMUNITIES 3-PILLAR SHOWCASE ──────────────── */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl p-5 sm:p-8">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-10 animate-fade-up" style={{ animationDelay: "80ms" }}>
+        <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-xl p-5 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-300 text-[11px] font-black uppercase tracking-wider mb-2">
@@ -373,9 +380,9 @@ function Home() {
           </div>
 
           {/* 3 Pillars Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+          <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
             {/* Pillar 1: Civic Services & Local Solutions */}
-            <div className="rounded-2xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-b from-blue-50/50 dark:from-blue-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div className="group ug-card-lift rounded-2xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-b from-blue-50/50 dark:from-blue-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-blue-100 dark:border-blue-900/40">
                   <span className="size-10 rounded-xl bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-xs">
@@ -421,7 +428,7 @@ function Home() {
             </div>
 
             {/* Pillar 2: Environment & Responsible Living */}
-            <div className="rounded-2xl border border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/50 dark:from-teal-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div className="group ug-card-lift rounded-2xl border border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/50 dark:from-teal-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-teal-100 dark:border-teal-900/40">
                   <span className="size-10 rounded-xl bg-teal-600 text-white font-black text-sm flex items-center justify-center shadow-xs">
@@ -467,7 +474,7 @@ function Home() {
             </div>
 
             {/* Pillar 3: Community Support & Collaboration */}
-            <div className="rounded-2xl border border-rose-100 dark:border-rose-900/40 bg-gradient-to-b from-rose-50/50 dark:from-rose-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div className="group ug-card-lift rounded-2xl border border-rose-100 dark:border-rose-900/40 bg-gradient-to-b from-rose-50/50 dark:from-rose-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-rose-100 dark:border-rose-900/40">
                   <span className="size-10 rounded-xl bg-rose-600 text-white font-black text-sm flex items-center justify-center shadow-xs">
@@ -504,7 +511,7 @@ function Home() {
               <div className="mt-5 pt-3 border-t border-rose-100 dark:border-rose-900/40">
                 <Link
                   to="/blood"
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2 text-xs font-bold transition shadow-xs"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white py-2 text-xs font-bold transition shadow-xs"
                 >
                   <span>Open Blood & Support Network</span>
                   <ArrowRight size={13} />
@@ -533,15 +540,15 @@ function Home() {
 
           <Link
             to="/blood"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl px-3.5 py-2 transition shrink-0 self-start sm:self-auto"
+            className="group inline-flex items-center gap-2 text-xs font-bold text-[#173b69] dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-[#173b69] hover:text-white dark:hover:bg-blue-600 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 shadow-2xs transition shrink-0 self-start sm:self-auto"
           >
             <span>View All Requests & Donors</span>
-            <ArrowRight size={14} />
+            <ArrowRight size={14} className="group-hover:translate-x-0.5 transition" />
           </Link>
         </div>
 
         {/* Requests Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+        <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           {showcaseRequests.length === 0 ? (
             <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
               <CheckCircle2 size={32} className="mx-auto text-emerald-500 mb-2" />
@@ -552,9 +559,9 @@ function Home() {
             showcaseRequests.map((req) => (
               <div
                 key={req._id}
-                className={`rounded-2xl border bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
-                    ? "border-red-300 ring-2 ring-red-500/10"
-                    : "border-slate-200"
+                className={`ug-card-lift rounded-2xl border bg-white p-5 shadow-xs flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
+                  ? "border-red-300 ring-2 ring-red-500/10"
+                  : "border-slate-200"
                   }`}
               >
                 <div>
@@ -564,10 +571,10 @@ function Home() {
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${req.status === "Fulfilled"
-                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                          : req.urgency === "Critical"
-                            ? "bg-red-100 text-red-800 border border-red-300 animate-pulse"
-                            : "bg-amber-100 text-amber-800 border border-amber-200"
+                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                        : req.urgency === "Critical"
+                          ? "bg-red-100 text-red-800 border border-red-300 animate-pulse"
+                          : "bg-amber-100 text-amber-800 border border-amber-200"
                         }`}
                     >
                       {req.status === "Fulfilled" ? "Fulfilled" : req.urgency}
@@ -600,7 +607,7 @@ function Home() {
                   {req.status === "Pending" ? (
                     <a
                       href={`tel:${req.contactNumber}`}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold transition shadow-xs"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white py-2 text-xs font-bold transition shadow-xs"
                     >
                       <Phone size={13} /> Call {req.contactNumber}
                     </a>
@@ -642,7 +649,7 @@ function Home() {
         </div>
 
         {/* Events Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+        <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           {showcaseEvents.length === 0 ? (
             <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
               <Calendar size={32} className="mx-auto text-slate-300 mb-2" />
@@ -653,7 +660,7 @@ function Home() {
             showcaseEvents.map((ev) => (
               <div
                 key={ev._id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between"
+                className="ug-card-lift rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -662,8 +669,8 @@ function Home() {
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${ev.status === "Upcoming"
-                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                          : "bg-slate-100 text-slate-600 border border-slate-200"
+                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                        : "bg-slate-100 text-slate-600 border border-slate-200"
                         }`}
                     >
                       {ev.status || "Upcoming"}
@@ -739,7 +746,7 @@ function Home() {
         </div>
 
         {/* Clubs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+        <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           {showcaseClubs.length === 0 ? (
             <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
               <Building2 size={32} className="mx-auto text-slate-300 mb-2" />
@@ -749,7 +756,7 @@ function Home() {
             showcaseClubs.map((club) => (
               <div
                 key={club._id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between"
+                className="ug-card-lift rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
@@ -797,9 +804,9 @@ function Home() {
 
       {/* ──────────────── 6. CRISIS & RELIEF TRANSPARENCY HUB ──────────────── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="ug-stagger grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Card 1: Emergency Flood & Crisis SOS Hub */}
-          <div className="relative overflow-hidden rounded-2xl border border-rose-200/80 bg-gradient-to-br from-white via-rose-50/20 to-rose-100/30 p-6 shadow-xs hover:shadow-md transition">
+          <div className="ug-card-lift relative overflow-hidden rounded-2xl border border-rose-200/80 bg-gradient-to-br from-white via-rose-50/20 to-rose-100/30 p-6 shadow-xs">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="size-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-xs shrink-0">
@@ -847,23 +854,23 @@ function Home() {
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link
                 to="/crisis"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white text-xs font-bold transition shadow-xs"
               >
                 Open Live SOS Board
                 <ArrowRight size={14} />
               </Link>
               <Link
                 to="/crisis?tab=parser"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition"
               >
-                <Sparkles size={14} className="text-rose-600" />
+                <Sparkles size={14} className="text-blue-600" />
                 Parse SOS with AI
               </Link>
             </div>
           </div>
 
           {/* Card 2: 100% Transparent Relief Ledger */}
-          <div className="relative overflow-hidden rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/20 to-emerald-100/30 p-6 shadow-xs hover:shadow-md transition">
+          <div className="ug-card-lift relative overflow-hidden rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/20 to-emerald-100/30 p-6 shadow-xs">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="size-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">

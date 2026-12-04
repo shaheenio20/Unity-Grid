@@ -266,7 +266,7 @@ const Events = () => {
 
               {/* Status Filter Tabs */}
               <div className="flex rounded-xl bg-gray-100 p-1 shadow-inner gap-1">
-                {["All", "Upcoming", "Ongoing", "Completed"].map((status) => (
+                {["All", "Upcoming", "Ongoing", "Completed", "Cancelled"].map((status) => (
                   <button
                     key={status}
                     onClick={() => setSelectedStatus(status)}
@@ -373,10 +373,13 @@ const Events = () => {
                         className="h-full w-full object-cover transition duration-300 hover:scale-105"
                       />
                     ) : (
-                      <div className="h-full w-full flex items-center justify-center bg-gradient-to-r from-[#173b69] to-[#244f87] text-white font-bold text-lg">
-                        {evt.clubId?.name || "Campus Event"}
+                      <div className="h-full w-full flex flex-col gap-3 items-center justify-center bg-gradient-to-r from-[#173b69] to-[#244f87] text-white font-bold text-lg px-4 text-center">
+                        {evt.clubId?._id && <img src={`${API_BASE}/api/clubs/${evt.clubId._id}/logo`} alt={`${evt.clubId.name} logo`} loading="lazy" className="h-16 w-16 rounded-xl bg-white object-contain p-1.5 shadow-sm" onError={(event) => { if (evt.clubId.logo && event.currentTarget.dataset.fallback !== "true") { event.currentTarget.dataset.fallback = "true"; event.currentTarget.src = evt.clubId.logo; } else { event.currentTarget.hidden = true; } }}/>}
+                        <span>{evt.clubId?.name || "Campus Event"}</span>
                       </div>
                     )}
+
+                    {evt.banner && evt.clubId?._id && <img src={`${API_BASE}/api/clubs/${evt.clubId._id}/logo`} alt={`${evt.clubId.name} logo`} loading="lazy" className="absolute bottom-3 left-3 h-12 w-12 rounded-lg bg-white object-contain p-1 shadow-sm" onError={(event) => { if (evt.clubId.logo && event.currentTarget.dataset.fallback !== "true") { event.currentTarget.dataset.fallback = "true"; event.currentTarget.src = evt.clubId.logo; } else { event.currentTarget.hidden = true; } }}/>}
 
                     <div className="absolute top-3 left-3 flex gap-2">
                       <span
@@ -459,7 +462,7 @@ const Events = () => {
                         </p>
                       </div>
 
-                      {evt.status !== "Completed" && (
+                      {evt.status !== "Completed" && evt.status !== "Cancelled" && (
                         <button
                           onClick={() => handleVolunteerJoin(evt._id)}
                           disabled={isUserVolunteering || volunteeringId === evt._id}
@@ -554,6 +557,7 @@ const Events = () => {
                     <option value="Upcoming">Upcoming</option>
                     <option value="Ongoing">Ongoing</option>
                     <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
                   </select>
                 </div>
               </div>

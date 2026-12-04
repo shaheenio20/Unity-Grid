@@ -22,6 +22,9 @@ import {
   ChevronLeft,
   ChevronRight,
   MessageSquare,
+  Share2,
+  Copy,
+  MoreVertical,
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showAlert, showConfirmDelete, showToast } from "../../../lib/alerts";
@@ -48,6 +51,9 @@ const BloodBank = () => {
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [showDonationModal, setShowDonationModal] = useState(false);
   const [showSylhetModal, setShowSylhetModal] = useState(false);
+  const [matchedModalReq, setMatchedModalReq] = useState(null);
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [openShareId, setOpenShareId] = useState(null);
   const [sylhetSearch, setSylhetSearch] = useState("");
   const [sylhetGroupFilter, setSylhetGroupFilter] = useState("All");
   const [sylhetPage, setSylhetPage] = useState(1);
@@ -473,11 +479,40 @@ const BloodBank = () => {
   );
   const eligibleDonorsCount = donors.filter((d) => d.isEligible).length;
 
+  // Auto-match eligible donors (90+ days passed & available) for a blood group
+  const getMatchedEligibleDonors = (bloodGroup) =>
+    donors.filter(
+      (d) =>
+        d.bloodGroup === bloodGroup &&
+        d.isEligible &&
+        d.isAvailableForDonation !== false
+    );
+
+  const formatBloodShareText = (req) =>
+    `🩸 URGENT BLOOD NEEDED (${req.bloodGroup})\n` +
+    `Patient: ${req.patientName}\n` +
+    `Required: ${req.unitsNeeded} ${req.unitsNeeded > 1 ? "Bags" : "Bag"} (${req.urgency})\n` +
+    `Hospital: ${req.hospital}, ${req.location}\n` +
+    `Contact: ${req.contactNumber}\n` +
+    `Help via UnityGrid: ${window.location.origin}/blood`;
+
+  const handleCopyBloodCard = async (req) => {
+    try {
+      await navigator.clipboard.writeText(formatBloodShareText(req));
+      showToast.success("Emergency blood card copied! Ready to paste on WhatsApp or Facebook.");
+    } catch {
+      showToast.error("Could not copy automatically. Please copy the contact number directly.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans pb-20">
       {/* ──────────────── HERO & EMERGENCY SUMMARY ──────────────── */}
-      <section className="bg-gradient-to-b from-[#101b33] via-[#172b53] to-[#12213f] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-lg">
-        <div className="max-w-6xl mx-auto">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0d162c] via-[#172b53] to-[#111e38] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-lg">
+        <div className="absolute inset-0 ug-hero-grid opacity-60 pointer-events-none" />
+        <div className="absolute -top-10 right-1/4 size-80 rounded-full bg-red-500/15 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-12 left-10 size-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none animate-float-slower" />
+        <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30 text-xs font-bold mb-3 backdrop-blur-xs">
@@ -634,12 +669,12 @@ const BloodBank = () => {
               <button
                 type="button"
                 onClick={() => setShowSylhetModal(true)}
-                className="w-full sm:w-auto rounded-xl px-3.5 py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 shadow-2xs"
+                className="w-full sm:w-auto rounded-xl px-3.5 py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-[#173b69] border border-slate-200 shadow-2xs"
                 title="Browse 370+ Sylhet Regional Donors from PDF sheet"
               >
-                <Users size={13} className="text-red-600" />
+                <Users size={13} className="text-[#173b69]" />
                 <span>More Donors (Sylhet)</span>
-                <span className="rounded-full bg-red-200 text-red-900 px-1.5 py-0.2 text-[9px] sm:text-[10px] font-black">
+                <span className="rounded-full bg-[#173b69]/10 text-[#173b69] px-1.5 py-0.2 text-[9px] sm:text-[10px] font-black">
                   376
                 </span>
               </button>
@@ -677,8 +712,8 @@ const BloodBank = () => {
                 key={bg}
                 onClick={() => setSelectedGroup(bg)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-black transition shrink-0 ${selectedGroup === bg
-                    ? "bg-red-600 text-white shadow-xs"
-                    : "bg-white border border-slate-200 text-slate-700 hover:border-red-300 hover:text-red-600"
+                    ? "bg-[#173b69] text-white shadow-xs"
+                    : "bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-[#173b69]"
                   }`}
               >
                 {bg}
@@ -712,20 +747,20 @@ const BloodBank = () => {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="ug-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {requests.map((req) => {
                   const canManage = Boolean(isAdmin);
 
                   return (
                     <div
                       key={req._id}
-                      className={`rounded-3xl border bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
+                      className={`ug-card-lift animate-fade-up rounded-3xl border bg-white p-5 shadow-xs flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
                           ? "border-red-300 ring-2 ring-red-500/10"
                           : "border-slate-200/90"
                         }`}
                     >
                       <div>
-                        {/* Header: Blood Group & Urgency Pill */}
+                        {/* Header: Blood Group & Urgency Pill + Admin 3-dot Menu */}
                         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                           <div className="flex items-center gap-2.5">
                             <span className="size-11 rounded-2xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 font-black text-base flex items-center justify-center border border-red-200 dark:border-red-900/50 shadow-xs">
@@ -741,7 +776,7 @@ const BloodBank = () => {
                             </div>
                           </div>
 
-                          <div className="flex flex-col items-end gap-1">
+                          <div className="flex items-center gap-1.5 relative">
                             {req.status === "Pending" ? (
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${req.urgency === "Critical"
@@ -762,6 +797,70 @@ const BloodBank = () => {
                               <span className="rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
                                 Cancelled
                               </span>
+                            )}
+
+                            {canManage && (
+                              <div className="relative">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setOpenMenuId(openMenuId === req._id ? null : req._id)
+                                  }
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                  title="Admin actions"
+                                >
+                                  <MoreVertical size={15} />
+                                </button>
+
+                                {openMenuId === req._id && (
+                                  <div className="animate-pop-in absolute right-0 top-8 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                    {req.status === "Pending" && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenMenuId(null);
+                                            handleOpenEditModal(req);
+                                          }}
+                                          className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                        >
+                                          <Pencil size={13} /> Edit Request
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenMenuId(null);
+                                            handleUpdateStatus(req._id, "Fulfilled");
+                                          }}
+                                          className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                        >
+                                          <CheckCircle2 size={13} /> Mark Fulfilled
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenMenuId(null);
+                                            handleUpdateStatus(req._id, "Cancelled");
+                                          }}
+                                          className="w-full px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                        >
+                                          <X size={13} /> Cancel Request
+                                        </button>
+                                      </>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenMenuId(null);
+                                        handleDeleteRequest(req._id, req.patientName);
+                                      }}
+                                      className="w-full px-3 py-2 text-left font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2"
+                                    >
+                                      <Trash2 size={13} /> Delete
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
                             )}
                           </div>
                         </div>
@@ -799,28 +898,80 @@ const BloodBank = () => {
                               "{req.additionalNotes}"
                             </p>
                           )}
+
+                          {req.status === "Pending" && (
+                            <button
+                              type="button"
+                              onClick={() => setMatchedModalReq(req)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 px-2.5 py-1 text-[11px] font-bold transition"
+                              title="View eligible donors matching this blood group"
+                            >
+                              <span className="size-1.5 rounded-full bg-emerald-500" />
+                              <span>
+                                {getMatchedEligibleDonors(req.bloodGroup).length} Ready Donors &rarr;
+                              </span>
+                            </button>
+                          )}
                         </div>
                       </div>
 
-                      {/* Card Footer: Call Action & Management */}
-                      <div className="mt-5 pt-3 border-t border-slate-100 space-y-2">
+                      {/* Card Footer: Single Clean Action Row */}
+                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                         {req.status === "Pending" ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="flex items-center gap-2 relative">
                             <a
                               href={`tel:${req.contactNumber}`}
-                              className="flex items-center justify-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold transition shadow-xs truncate"
+                              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-2.5 text-xs font-bold transition shadow-xs truncate"
                             >
-                              <Phone size={13} className="shrink-0" /> <span className="truncate">Call: {req.contactNumber}</span>
+                              <Phone size={13} className="shrink-0" />
+                              <span className="truncate">Call Now</span>
                             </a>
                             <button
                               type="button"
                               onClick={() => handleEmergencyChat(req)}
-                              className="flex items-center justify-center gap-1.5 rounded-xl border border-red-300 dark:border-red-900/50 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 py-2 text-xs font-bold transition shadow-2xs truncate"
+                              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#173b69] dark:text-blue-300 py-2 px-2.5 text-xs font-bold transition shadow-2xs truncate"
                               title="Start emergency live triage and chat with dispatch admin"
                             >
                               <MessageSquare size={13} className="shrink-0" />
-                              <span className="truncate">Emergency Chat</span>
+                              <span className="truncate">Live Chat</span>
                             </button>
+
+                            <div className="relative shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenShareId(openShareId === req._id ? null : req._id)
+                                }
+                                className="size-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition"
+                                title="Share or copy blood request"
+                              >
+                                <Share2 size={14} />
+                              </button>
+
+                              {openShareId === req._id && (
+                                <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenShareId(null);
+                                      handleCopyBloodCard(req);
+                                    }}
+                                    className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                  >
+                                    <Copy size={13} /> Copy Details
+                                  </button>
+                                  <a
+                                    href={`https://wa.me/?text=${encodeURIComponent(formatBloodShareText(req))}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setOpenShareId(null)}
+                                    className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                  >
+                                    <Share2 size={13} /> WhatsApp
+                                  </a>
+                                </div>
+                              )}
+                            </div>
                           </div>
                         ) : req.status === "Fulfilled" ? (
                           <div className="w-full rounded-2xl bg-emerald-50/90 border border-emerald-200 p-2.5 text-center">
@@ -835,62 +986,6 @@ const BloodBank = () => {
                         ) : (
                           <div className="w-full rounded-2xl bg-slate-100 border border-slate-200 p-2.5 text-center text-slate-500 font-bold text-xs">
                             Request Cancelled
-                          </div>
-                        )}
-
-                        {/* Actions for PENDING request */}
-                        {canManage && req.status === "Pending" && (
-                          <>
-                            <div className="flex items-center gap-1.5 pt-1">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditModal(req)}
-                                className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 text-xs font-bold transition"
-                                title="Edit blood request"
-                              >
-                                <Pencil size={13} />
-                                <span>Edit</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteRequest(req._id, req.patientName)}
-                                className="rounded-xl px-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 py-1.5 text-xs font-bold transition flex items-center gap-1"
-                                title="Delete blood request"
-                              >
-                                <Trash2 size={13} />
-                                <span>Delete</span>
-                              </button>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => handleUpdateStatus(req._id, "Fulfilled")}
-                                className="flex-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 py-1.5 text-[11px] font-bold transition"
-                              >
-                                Mark Fulfilled
-                              </button>
-                              <button
-                                onClick={() => handleUpdateStatus(req._id, "Cancelled")}
-                                className="rounded-xl px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 py-1.5 text-[11px] font-bold transition"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          </>
-                        )}
-
-                        {/* Actions for FULFILLED or CANCELLED request (Delete only) */}
-                        {canManage && req.status !== "Pending" && (
-                          <div className="pt-1">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteRequest(req._id, req.patientName)}
-                              className="w-full rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 py-1.5 text-xs font-bold transition flex items-center justify-center gap-1.5"
-                              title="Delete request"
-                            >
-                              <Trash2 size={13} />
-                              <span>Delete</span>
-                            </button>
                           </div>
                         )}
                       </div>
@@ -967,14 +1062,14 @@ const BloodBank = () => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="ug-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {donors.map((donor) => {
                   const canManageDonor = Boolean(isAdmin);
 
                   return (
                     <div
                       key={donor._id}
-                      className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between"
+                      className="ug-card-lift rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between"
                     >
                       <div>
                         {/* Donor Profile Header */}
@@ -1728,6 +1823,92 @@ const BloodBank = () => {
                   Next <ChevronRight size={13} />
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ──────────────── AUTO-MATCHED ELIGIBLE DONORS MODAL ──────────────── */}
+      {matchedModalReq && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="size-10 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 font-black text-sm flex items-center justify-center border border-red-200 dark:border-red-900/50">
+                  {matchedModalReq.bloodGroup}
+                </span>
+                <div>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">
+                    Matched Ready Donors ({matchedModalReq.bloodGroup})
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    For {matchedModalReq.patientName} · {matchedModalReq.hospital}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMatchedModalReq(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+              {getMatchedEligibleDonors(matchedModalReq.bloodGroup).length === 0 ? (
+                <div className="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                  <Users size={28} className="mx-auto text-slate-400" />
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                    No eligible campus donors found for {matchedModalReq.bloodGroup} right now
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Try checking the Sylhet City 1,300+ Donor Directory or share this card on WhatsApp.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const bg = matchedModalReq.bloodGroup;
+                      setMatchedModalReq(null);
+                      setSylhetGroupFilter(bg);
+                      setSylhetPage(1);
+                      setShowSylhetModal(true);
+                    }}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 text-xs font-bold transition"
+                  >
+                    <Users size={13} />
+                    Search Sylhet 1,300+ Directory
+                  </button>
+                </div>
+              ) : (
+                getMatchedEligibleDonors(matchedModalReq.bloodGroup).map((donor) => (
+                  <div
+                    key={donor._id}
+                    className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs font-black text-slate-900 dark:text-slate-100 truncate">
+                          {donor.name}
+                        </p>
+                        <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase">
+                          Ready
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {donor.role} {donor.department?.name ? `· ${donor.department.name}` : ""}
+                      </p>
+                    </div>
+                    <a
+                      href={`tel:${donor.phone}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold transition shrink-0 shadow-2xs"
+                    >
+                      <Phone size={12} />
+                      <span>Call</span>
+                    </a>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

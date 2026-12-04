@@ -3,7 +3,7 @@ import http from "http";
 import { Server } from "socket.io";
 import cors from "cors";
 import "dotenv/config";
-import { toNodeHandler } from "better-auth/node";
+import { toNodeHandler, fromNodeHeaders } from "better-auth/node";
 import { connectDB } from "./config/db.js";
 import { auth } from "./config/betterAuth.js";
 import { requireAuth } from "./middleware/requireRole.js";
@@ -18,6 +18,12 @@ import ledgerRoutes from "./routes/ledger.routes.js";
 import departmentWorkspaceRoutes from "./routes/departmentWorkspace.routes.js";
 import messageRoutes from "./routes/message.routes.js";
 import { SystemSetting } from "./models/SystemSetting.js";
+import { Department } from "./models/Department.js";
+import { Club } from "./models/Club.js";
+import { Event } from "./models/Event.js";
+import { DepartmentMember } from "./models/DepartmentMember.js";
+import { isValidFacultyPhoto } from "./utils/facultyPhoto.js";
+import mongoose from "mongoose";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -50,6 +56,11 @@ app.use(
 app.all("/api/auth{/*splat}", toNodeHandler(auth));
 
 // JSON Body Parser
+// Faculty photos are limited to 1 MiB before base64 encoding.
+app.use("/api/department-workspace/members", express.json({ limit: "1500kb" }));
+app.use("/api/department-workspace/forums", express.json({ limit: "1500kb" }));
+app.use("/api/student/profile", express.json({ limit: "1500kb" }));
+app.use("/api/faculty/profile", express.json({ limit: "1500kb" }));
 app.use(express.json());
 
 // Mount API Routes
@@ -62,6 +73,73 @@ app.use("/api/crisis", crisisRoutes);
 app.use("/api/ledger", ledgerRoutes);
 app.use("/api/department-workspace", departmentWorkspaceRoutes);
 app.use("/api/messages", messageRoutes);
+
+// Public 1-Click Demo Admin Login (for showcasing Admin capabilities)
+app.post("/api/demo-admin-login", async (req, res) => {
+  try {
+    const demoEmail = process.env.DEMO_ADMIN_EMAIL || "demo-admin@unitygrid.app";
+    const demoPassword = process.env.DEMO_ADMIN_PASSWORD || "DemoAdmin#2026!";
+
+    let existingUser = await User.findOne({ email: demoEmail });
+    if (!existingUser) {
+      await auth.api.signUpEmail({
+        body: {
+          name: "Demo Admin",
+          email: demoEmail,
+          password: demoPassword,
+        },
+      });
+      existingUser = await User.findOne({ email: demoEmail });
+    }
+
+    if (existingUser && (existingUser.role !== "Admin" || !existingUser.profileCompleted)) {
+      existingUser.role = "Admin";
+      existingUser.profileCompleted = true;
+      existingUser.emailVerified = true;
+      await existingUser.save();
+    }
+
+    const authRes = await auth.api.signInEmail({
+      body: {
+        email: demoEmail,
+        password: demoPassword,
+      },
+      headers: fromNodeHeaders(req.headers),
+      asResponse: true,
+    });
+
+    if (!authRes.ok) {
+      const errBody = await authRes.json().catch(() => ({}));
+      return res.status(401).json({
+        success: false,
+        message: errBody.message || "Demo admin sign-in failed.",
+      });
+    }
+
+    const setCookies =
+      typeof authRes.headers.getSetCookie === "function"
+        ? authRes.headers.getSetCookie()
+        : authRes.headers.get("set-cookie")
+        ? [authRes.headers.get("set-cookie")]
+        : [];
+
+    if (setCookies.length > 0) {
+      res.setHeader("Set-Cookie", setCookies);
+    }
+
+    const data = await authRes.json().catch(() => ({}));
+    return res.json({
+      success: true,
+      user: data?.user || { email: demoEmail, name: "Demo Admin", role: "Admin" },
+    });
+  } catch (error) {
+    console.error("Demo admin login error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Could not complete demo admin login.",
+    });
+  }
+});
 
 // Public System Mode endpoint
 app.get("/api/system/mode", async (req, res) => {
@@ -93,17 +171,97 @@ app.get("/api/me", requireAuth, async (req, res) => {
   try {
     const userId = req.user.id || req.user._id;
     const dbUser = await User.findById(userId).lean();
+    if (!dbUser) return res.status(404).json({ success: false, message: "Account not found." });
     return res.json({
       success: true,
       user: {
         ...req.user,
         role: dbUser?.role || req.user.role || "Student",
+        name: dbUser?.name || req.user.name,
+        image: dbUser?.image || null,
         department: dbUser?.department || null,
+        accountType: dbUser?.accountType || null,
+        profileCompleted: dbUser?.profileCompleted === true,
       },
     });
   } catch {
-    return res.json({ success: true, user: req.user });
+    return res.status(500).json({ success: false, message: "Could not verify your account." });
   }
+});
+
+app.get("/api/auth-options", (_req, res) => res.json({ google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) }));
+
+app.get("/api/my-dashboard", requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id || req.user._id).select("name email image role accountType profileCompleted department studentId designation forumRole bloodGroup").lean();
+    if (!user) return res.status(404).json({ success: false, message: "Account not found." });
+    if (["Admin", "Department"].includes(user.role) || !["Student", "Faculty"].includes(user.accountType) || !user.profileCompleted) return res.status(403).json({ success: false, message: "A completed student or faculty profile is required." });
+    const department = mongoose.isValidObjectId(user.department) ? await Department.findById(user.department).select("name code").lean() : null;
+    const clubs = department ? await Club.find({ departmentId: department._id }).select("_id name code").lean() : [];
+    const clubIds = clubs.map((club) => club._id);
+    const [upcoming, registeredCount, registeredEvents] = await Promise.all([
+      Event.find({ clubId: { $in: clubIds }, status: "Upcoming", startDate: { $gte: new Date() } }).select("title startDate location clubId").populate("clubId", "name").sort({ startDate: 1 }).limit(4).lean(),
+      Event.countDocuments({ volunteers: user._id }),
+      Event.find({ volunteers: user._id }).select("title startDate location status clubId").populate("clubId", "name").sort({ startDate: -1 }).limit(5).lean(),
+    ]);
+    return res.json({ success: true, profile: { name: user.name, email: user.email, image: user.image, accountType: user.accountType, studentId: user.studentId, designation: user.designation, forumRole: user.forumRole, bloodGroup: user.bloodGroup, department }, upcoming, registeredEvents, clubCount: clubs.length, registeredCount });
+  } catch { return res.status(500).json({ success: false, message: "Could not load your dashboard. Please try again." }); }
+});
+
+// Students can read directory information only for their assigned department.
+app.get("/api/student/department-members", requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id || req.user._id).select("accountType profileCompleted department role").lean();
+    if (!user || user.accountType !== "Student" || !user.profileCompleted || ["Admin", "Department"].includes(user.role) || !mongoose.isValidObjectId(user.department)) return res.status(403).json({ success: false, message: "A completed student profile is required." });
+    const department = await Department.findById(user.department).select("name code").lean();
+    if (!department) return res.status(404).json({ success: false, message: "Your department was not found." });
+    const members = await DepartmentMember.find({ departmentId: department._id }).select("type name designation batch photo profileUrl clubId committeeRole committeeYear committeeEndYear").populate({ path: "clubId", select: "name code", match: { departmentId: department._id } }).sort({ name: 1 }).lean();
+    return res.json({ success: true, department, members });
+  } catch { return res.status(500).json({ success: false, message: "Could not load the department directory." }); }
+});
+
+app.patch("/api/student/profile", requireAuth, async (req, res) => {
+  try {
+    const { name, studentId, forumRole = "", bloodGroup, image } = req.body;
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 120 || typeof studentId !== "string" || !studentId.trim() || studentId.trim().length > 80 || typeof forumRole !== "string" || forumRole.trim().length > 120 || !["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(bloodGroup) || (image !== undefined && (typeof image !== "string" || (image !== "" && (!image.startsWith("data:") || !isValidFacultyPhoto(image)))))) return res.status(400).json({ success: false, message: "Check your name, student ID, blood group and photo." });
+    const changes = { name: name.trim(), studentId: studentId.trim(), forumRole: forumRole.trim(), bloodGroup };
+    if (image !== undefined) changes.image = image || null;
+    const user = await User.findOneAndUpdate({ _id: req.user.id || req.user._id, accountType: "Student", profileCompleted: true, role: { $nin: ["Admin", "Department"] } }, { $set: changes }, { returnDocument: "after", runValidators: true }).select("name image studentId forumRole bloodGroup").lean();
+    if (!user) return res.status(403).json({ success: false, message: "A completed student account is required." });
+    return res.json({ success: true, profile: user });
+  } catch { return res.status(500).json({ success: false, message: "Could not update your profile. Please try again." }); }
+});
+
+app.patch("/api/faculty/profile", requireAuth, async (req, res) => {
+  try {
+    const { name, designation, bloodGroup, image } = req.body;
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 120 || typeof designation !== "string" || !designation.trim() || designation.trim().length > 120 || !["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(bloodGroup) || (image !== undefined && (typeof image !== "string" || (image !== "" && (!image.startsWith("data:") || !isValidFacultyPhoto(image)))))) return res.status(400).json({ success: false, message: "Check your name, designation, blood group and photo." });
+    const changes = { name: name.trim(), designation: designation.trim(), bloodGroup };
+    if (image !== undefined) changes.image = image || null;
+    const user = await User.findOneAndUpdate({ _id: req.user.id || req.user._id, accountType: "Faculty", profileCompleted: true, role: { $nin: ["Admin", "Department"] } }, { $set: changes }, { returnDocument: "after", runValidators: true }).select("name image designation bloodGroup").lean();
+    if (!user) return res.status(403).json({ success: false, message: "A completed faculty account is required." });
+    return res.json({ success: true, profile: user });
+  } catch { return res.status(500).json({ success: false, message: "Could not update your profile. Please try again." }); }
+});
+
+app.post("/api/me/profile", requireAuth, async (req, res) => {
+  try {
+    const { accountType, department, studentId = "", forumRole = "", designation = "", bloodGroup } = req.body;
+    const user = await User.findById(req.user.id || req.user._id);
+    if (!user) return res.status(404).json({ success: false, message: "Account not found." });
+    if (["Admin", "Department"].includes(user.role)) return res.status(403).json({ success: false, message: "This account cannot use student or faculty registration." });
+    if (user.profileCompleted) return res.status(409).json({ success: false, message: "This profile has already been completed." });
+    if (!["Student", "Faculty"].includes(accountType) || !mongoose.isValidObjectId(department) || !await Department.exists({ _id: department }) || !["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(bloodGroup) || typeof studentId !== "string" || typeof forumRole !== "string" || typeof designation !== "string" || studentId.length > 80 || forumRole.length > 120 || designation.length > 120 || (accountType === "Student" && !studentId.trim()) || (accountType === "Faculty" && !designation.trim())) return res.status(400).json({ success: false, message: "Please provide a valid department, blood group and required profile details." });
+    user.accountType = accountType;
+    user.department = department;
+    user.bloodGroup = bloodGroup;
+    user.studentId = accountType === "Student" ? studentId.trim() : "";
+    user.forumRole = accountType === "Student" ? forumRole.trim() : "";
+    user.designation = accountType === "Faculty" ? designation.trim() : "";
+    user.profileCompleted = true;
+    await user.save();
+    return res.json({ success: true });
+  } catch { return res.status(500).json({ success: false, message: "Could not save your profile. Please try again." }); }
 });
 
 // Socket.io Real-Time Event Handlers

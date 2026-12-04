@@ -23,6 +23,7 @@ import {
   RefreshCw,
   Search,
   Trash2,
+  Navigation,
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showToast, showAlert } from "../../../lib/alerts";
@@ -105,6 +106,7 @@ export default function MessagesPage() {
     urgency: "Medium",
   });
   const [submittingRequest, setSubmittingRequest] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
 
   // Mobile navigation view toggle
   const [mobileShowChat, setMobileShowChat] = useState(false);
@@ -122,6 +124,42 @@ export default function MessagesPage() {
   // Auto-scroll to bottom of messages
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleAttachGpsLocation = (target = "chat") => {
+    if (!navigator.geolocation) {
+      showToast.error("Your browser does not support GPS location.");
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
+        if (target === "request") {
+          setRequestForm((prev) => ({
+            ...prev,
+            initialMessage: prev.initialMessage.includes("maps.google.com")
+              ? prev.initialMessage
+              : `${prev.initialMessage ? prev.initialMessage.trim() + "\n" : ""}📍 Live GPS: ${mapLink}`,
+          }));
+        } else {
+          setInputText((prev) =>
+            prev.includes("maps.google.com")
+              ? prev
+              : `${prev ? prev.trim() + " " : ""}📍 Live GPS: ${mapLink}`
+          );
+        }
+        setLocatingGps(false);
+        showToast.success("GPS location attached!");
+      },
+      () => {
+        setLocatingGps(false);
+        showToast.error("Location permission denied or unavailable.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   useEffect(() => {
@@ -494,7 +532,7 @@ export default function MessagesPage() {
       socketRef.current.emit("typing", {
         conversationId: selectedConversation._id,
         userName: user?.name || "Participant",
-        userRole: user?.role || "Student",
+        userRole: ["Admin", "Department"].includes(user?.role) ? user.role : user?.accountType === "Faculty" ? "Faculty" : user?.role || "Student",
       });
 
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -839,15 +877,15 @@ export default function MessagesPage() {
         >
           {/* Admin Queue Counters / Filter Tabs */}
           {isAdmin ? (
-            <div className="p-3 border-b border-slate-100 bg-slate-50/50">
-              <div className="grid grid-cols-4 gap-1 p-1 bg-slate-200/60 rounded-xl text-[10px] font-black">
+            <div className="p-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/80">
+              <div className="grid grid-cols-4 gap-1 p-1 bg-slate-200/60 dark:bg-slate-800 rounded-xl text-[10px] font-black">
                 {["All", "Pending", "Active", "Resolved"].map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setStatusFilter(tab)}
                     className={`py-1.5 rounded-lg transition ${statusFilter === tab
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-white dark:bg-[#173b69] text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                       }`}
                   >
                     {tab}
@@ -1174,7 +1212,7 @@ export default function MessagesPage() {
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.needs && (
-                            <span className="text-blue-800 dark:text-blue-300 font-medium text-xs truncate max-w-full">
+                            <span className="text-blue-800 dark:text-slate-200 font-medium text-xs truncate max-w-full">
                               📦 {selectedConversation.emergencyMeta.needs}
                             </span>
                           )}
@@ -1185,7 +1223,7 @@ export default function MessagesPage() {
                     {selectedConversation.emergencyMeta?.relatedType === "BloodRequest" && (
                       <Link
                         to="/blood"
-                        className="text-xs font-bold text-red-700 dark:text-red-300 hover:underline inline-flex items-center gap-1 shrink-0 self-start sm:self-auto"
+                        className="text-[11px] font-bold bg-white dark:bg-slate-800 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60 hover:bg-red-50 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg inline-flex items-center gap-1 shrink-0 self-start sm:self-auto shadow-2xs transition"
                       >
                         View Blood Bank &rarr;
                       </Link>
@@ -1193,7 +1231,7 @@ export default function MessagesPage() {
                     {selectedConversation.emergencyMeta?.relatedType === "CrisisTicket" && (
                       <Link
                         to="/crisis"
-                        className="text-xs font-bold text-blue-700 dark:text-blue-300 hover:underline inline-flex items-center gap-1 shrink-0 self-start sm:self-auto"
+                        className="text-[11px] font-bold bg-white dark:bg-slate-800 text-[#173b69] dark:text-sky-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-50 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg inline-flex items-center gap-1 shrink-0 self-start sm:self-auto shadow-2xs transition"
                       >
                         View Crisis Hub &rarr;
                       </Link>
@@ -1546,6 +1584,24 @@ export default function MessagesPage() {
                               }`}
                           >
                             <p className="whitespace-pre-wrap">{msg.text}</p>
+                            {(() => {
+                              const match = msg.text?.match(/https:\/\/maps\.google\.com\/\?q=[^\s)]+/);
+                              return match ? (
+                                <a
+                                  href={match[0]}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                    isMe
+                                      ? "bg-white/15 hover:bg-white/25 text-white"
+                                      : "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50"
+                                  }`}
+                                >
+                                  <Navigation size={11} />
+                                  <span>Open GPS Map</span>
+                                </a>
+                              ) : null;
+                            })()}
                           </div>
                         </div>
                       );
@@ -1567,12 +1623,21 @@ export default function MessagesPage() {
               )}
 
               {/* Input Bar */}
-              <div className="p-3 sm:p-4 bg-white border-t border-slate-200 shrink-0">
+              <div className="p-3 sm:p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
                 {selectedConversation.status === "Active" ? (
                   <form
                     onSubmit={handleSendMessage}
                     className="flex items-center gap-2 max-w-4xl mx-auto"
                   >
+                    <button
+                      type="button"
+                      onClick={() => handleAttachGpsLocation("chat")}
+                      disabled={locatingGps || sendingMessage}
+                      title="Attach my live GPS location"
+                      className="size-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center transition shrink-0 disabled:opacity-50"
+                    >
+                      <Navigation size={16} className={locatingGps ? "animate-spin" : ""} />
+                    </button>
                     <input
                       type="text"
                       placeholder="Type your message or reply (press Enter to send)..."
@@ -1590,7 +1655,7 @@ export default function MessagesPage() {
                     </button>
                   </form>
                 ) : (
-                  <div className="text-center text-xs text-slate-500 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl max-w-4xl mx-auto px-3">
+                  <div className="text-center text-xs text-slate-500 dark:text-slate-300 py-2 sm:py-2.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl max-w-4xl mx-auto px-3">
                     {selectedConversation.status === "Pending" ? (
                       isAdmin ? (
                         <p className="text-[11px] font-bold text-amber-800">
@@ -1733,9 +1798,20 @@ export default function MessagesPage() {
 
                 {/* Message */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
-                    Detailed Description of Problem
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-black uppercase text-slate-500">
+                      Detailed Description of Problem
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleAttachGpsLocation("request")}
+                      disabled={locatingGps}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                    >
+                      <Navigation size={11} className={locatingGps ? "animate-spin" : ""} />
+                      <span>{locatingGps ? "Detecting..." : "Attach Live GPS"}</span>
+                    </button>
+                  </div>
                   <textarea
                     rows={4}
                     placeholder="Explain what happened, your location or contact number, and what help is required from admin..."
