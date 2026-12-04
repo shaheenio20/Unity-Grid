@@ -529,45 +529,44 @@ export default function CrisisHub({ initialTab = "sos" }) {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans pb-24">
       {/* ──────────────── 1. HERO & EMERGENCY STATUS BANNER ──────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#064e3b] via-[#0f766e] to-[#0c4a6e] dark:from-[#042f2e] dark:via-[#0b3b42] dark:to-[#082032] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-teal-800/40 shadow-xl">
-        <div className="absolute inset-0 ug-hero-grid opacity-40 pointer-events-none" />
-        <div className="absolute -top-10 right-1/4 size-80 rounded-full bg-teal-300/15 blur-3xl pointer-events-none animate-float-slow" />
-        <div className="absolute -bottom-12 left-10 size-72 rounded-full bg-cyan-400/15 blur-3xl pointer-events-none animate-float-slower" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#eef4ff] via-[#f8fafc] to-[#ecfdf5] dark:from-[#090d1a] dark:via-[#0f172a] dark:to-[#0b1f24] text-slate-900 dark:text-white pt-10 pb-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="absolute -top-12 right-1/4 size-80 rounded-full bg-blue-500/10 dark:bg-teal-500/15 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-12 left-10 size-72 rounded-full bg-rose-500/10 dark:bg-rose-500/15 blur-3xl pointer-events-none animate-float-slower" />
         <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               {/* Emergency High Priority Pill */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold mb-3 backdrop-blur-xs">
-                <span className="size-2 rounded-full bg-rose-400 animate-ping" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 text-xs font-bold mb-3 shadow-2xs">
+                <span className="size-2 rounded-full bg-rose-500 animate-ping" />
                 <span>Emergency Crisis & Disaster Hub</span>
-                <span className="text-rose-400">·</span>
-                <span className="text-white text-[11px] font-semibold">Sylhet Flood Relief Drive</span>
+                <span className="text-rose-300 dark:text-rose-400">·</span>
+                <span className="text-slate-700 dark:text-white text-[11px] font-semibold">Sylhet Flood Relief Drive</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
                 <span>Crisis Command & Relief Hub</span>
-                <AlertTriangle className="text-rose-500 fill-rose-500/20" size={32} />
+                <AlertTriangle className="text-rose-600 dark:text-rose-400" size={30} />
               </h1>
 
-              <p className="mt-2 text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+              <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
                 Coordinating rapid search and rescue operations, AI-parsed emergency SOS tickets, and 100% transparent public relief fund accounting for Metropolitan University and greater Sylhet.
               </p>
             </div>
 
             {/* Quick Emergency Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href={`tel:${systemSetting.emergencyHotline}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-white text-rose-900 hover:bg-rose-50 px-4 py-2.5 text-xs font-black shadow-lg shadow-black/30 transition active:scale-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-bold shadow-xs transition active:scale-95"
               >
-                <Phone size={15} className="text-rose-600" />
+                <Phone size={15} className="text-rose-600 dark:text-rose-400" />
                 <span>Helpline: {systemSetting.emergencyHotline}</span>
               </a>
 
               <button
                 type="button"
                 onClick={() => handleTabChange("parser")}
-                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 text-xs font-bold shadow-lg shadow-rose-950/40 transition active:scale-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm shadow-rose-600/20 transition active:scale-95"
               >
                 <Sparkles size={15} />
                 <span>Post SOS with AI</span>
@@ -576,7 +575,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
               <button
                 type="button"
                 onClick={() => setShowDonateModal(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold shadow-lg shadow-emerald-950/40 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm shadow-emerald-600/20 transition active:scale-95"
               >
                 <DollarSign size={15} />
                 <span>Donate to Relief</span>
@@ -585,59 +584,59 @@ export default function CrisisHub({ initialTab = "sos" }) {
           </div>
 
           {/* KPI Ribbon */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-rose-900/40">
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-rose-300 flex items-center gap-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300 flex items-center gap-1">
                 <AlertTriangle size={12} /> Active SOS Tickets
               </p>
-              <p className="text-2xl font-black text-white mt-1">{openTicketsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">{inProgressTicketsCount} Team Dispatched</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{openTicketsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{inProgressTicketsCount} Team Dispatched</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1">
+            <div className="rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-300 flex items-center gap-1">
                 <CheckCircle2 size={12} /> Rescued & Resolved
               </p>
-              <p className="text-2xl font-black text-white mt-1">{resolvedTicketsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Verified Safe</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{resolvedTicketsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Verified Safe</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-300">
+            <div className="rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Total Relief Raised
               </p>
-              <p className="text-2xl font-black text-white mt-1">৳{ledgerSummary.totalDonations.toLocaleString()}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">{ledgerSummary.donationsCount} Contributors</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">৳{ledgerSummary.totalDonations.toLocaleString()}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{ledgerSummary.donationsCount} Contributors</p>
             </div>
 
-            <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-3.5 sm:p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+            <div className="rounded-2xl bg-emerald-50/90 dark:bg-emerald-500/10 border border-emerald-200/90 dark:border-emerald-500/20 p-3.5 sm:p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                 Available Relief Fund
               </p>
-              <p className="text-2xl font-black text-emerald-300 mt-1">
+              <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
                 ৳{ledgerSummary.balance.toLocaleString()}
               </p>
-              <p className="text-[10px] text-emerald-400/80 mt-0.5">
+              <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 mt-0.5">
                 ৳{ledgerSummary.totalExpenses.toLocaleString()} Deployed
               </p>
             </div>
           </div>
 
-          {/* ──────────────── RIVER BASIN & ECO-DISASTER HAZARD WATCH (Theme: Environment & Responsible Living) ──────────────── */}
-          <div className="mt-6 p-4 rounded-2xl bg-slate-900/85 dark:bg-slate-900 border border-teal-500/30 backdrop-blur-md shadow-lg">
+          {/* ──────────────── RIVER BASIN & ECO-DISASTER HAZARD WATCH ──────────────── */}
+          <div className="mt-6 p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-teal-500/30 backdrop-blur-md shadow-xs">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center shrink-0 border border-teal-500/30">
+                <div className="size-9 rounded-xl bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0 border border-teal-200 dark:border-teal-500/30">
                   <Waves size={18} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-teal-400 animate-ping" />
-                    <span className="text-xs font-black uppercase tracking-wider text-teal-300">
+                    <span className="size-2 rounded-full bg-teal-500 animate-ping" />
+                    <span className="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300">
                       River Basin & Eco-Hazard Watch (Sylhet Catchment)
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-300 mt-0.5">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
                     Live hydrological flood telemetry, river basin safety levels & safe water hygiene advisory
                   </p>
                 </div>
@@ -646,38 +645,38 @@ export default function CrisisHub({ initialTab = "sos" }) {
               {/* Water Levels with Visual Gauge Meters & Eco Alert */}
               <div className="flex items-center gap-2.5 flex-wrap text-xs">
                 {/* Surma River Gauge */}
-                <div className="bg-white/5 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-white/10 dark:border-slate-700/60 min-w-[130px]">
+                <div className="bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 min-w-[140px]">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-300 font-bold">Surma River:</span>
-                    <span className="font-mono font-black text-amber-300">11.45m</span>
+                    <span className="text-slate-700 dark:text-slate-300 font-bold">Surma River:</span>
+                    <span className="font-mono font-black text-amber-600 dark:text-amber-300">11.45m</span>
                   </div>
-                  <div className="w-full bg-white/10 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
-                    <div className="ug-shimmer-bar bg-amber-400 h-full rounded-full transition-all duration-500 w-[76%]" />
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
+                    <div className="ug-shimmer-bar bg-amber-500 h-full rounded-full transition-all duration-500 w-[76%]" />
                   </div>
-                  <div className="flex justify-between gap-2 text-[9px] text-amber-300/80 mt-0.5">
+                  <div className="flex justify-between gap-2 text-[9px] text-amber-700 dark:text-amber-300/80 mt-0.5">
                     <span>Warning: 10.8m</span>
                     <span className="font-bold">Caution (76%)</span>
                   </div>
                 </div>
 
                 {/* Kushiyara River Gauge */}
-                <div className="bg-white/5 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-white/10 dark:border-slate-700/60 min-w-[130px]">
+                <div className="bg-slate-50 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60 min-w-[140px]">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-slate-300 font-bold">Kushiyara:</span>
-                    <span className="font-mono font-black text-emerald-300">12.10m</span>
+                    <span className="text-slate-700 dark:text-slate-300 font-bold">Kushiyara:</span>
+                    <span className="font-mono font-black text-emerald-600 dark:text-emerald-300">12.10m</span>
                   </div>
-                  <div className="w-full bg-white/10 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
-                    <div className="ug-shimmer-bar bg-emerald-400 h-full rounded-full transition-all duration-500 w-[48%]" />
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
+                    <div className="ug-shimmer-bar bg-emerald-500 h-full rounded-full transition-all duration-500 w-[48%]" />
                   </div>
-                  <div className="flex justify-between gap-2 text-[9px] text-emerald-300/80 mt-0.5">
+                  <div className="flex justify-between gap-2 text-[9px] text-emerald-700 dark:text-emerald-300/80 mt-0.5">
                     <span>Danger: 13.5m</span>
                     <span className="font-bold">Normal (48%)</span>
                   </div>
                 </div>
 
                 {/* Eco Hygiene Pill */}
-                <div className="flex items-center gap-1.5 bg-teal-500/15 text-teal-300 px-3 py-2 rounded-xl border border-teal-500/30 text-xs font-semibold">
-                  <Droplets size={13} className="text-teal-300 shrink-0" />
+                <div className="flex items-center gap-1.5 bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300 px-3 py-2 rounded-xl border border-teal-200 dark:border-teal-500/30 text-xs font-semibold">
+                  <Droplets size={13} className="text-teal-600 dark:text-teal-300 shrink-0" />
                   <span>Eco-Hygiene: Boil water 10+ mins</span>
                 </div>
 
@@ -685,7 +684,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 <button
                   type="button"
                   onClick={() => setShowHelplineModal(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] dark:bg-blue-600 dark:hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs shrink-0"
                 >
                   <PhoneCall size={13} />
                   <span>Civic Helplines</span>
