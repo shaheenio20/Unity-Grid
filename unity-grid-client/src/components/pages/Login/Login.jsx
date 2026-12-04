@@ -18,6 +18,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [loginType, setLoginType] = useState("Student");
   const departmentLogin = loginType === "Department";
   const [googleAvailable, setGoogleAvailable] = useState(false);
@@ -29,6 +30,29 @@ const Login = () => {
       navigate("/dashboard/admin", { replace: true });
     }
   }, [authLoading, user, isAdmin, navigate]);
+
+  const handleDemoAdminLogin = async () => {
+    setError("");
+    setDemoLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/demo-admin-login`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setError(data.message || "Demo Admin login failed.");
+        showAlert.error("Demo Login Failed", data.message || "Unable to sign in as Demo Admin.");
+        return;
+      }
+      window.location.assign("/dashboard/admin");
+    } catch {
+      setError("Network error while connecting to server.");
+      showAlert.error("Network Error", "Could not reach server for Demo Admin login.");
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -284,6 +308,28 @@ const Login = () => {
             </button>
 
             {!googleAvailable && <p className="mt-2 text-center text-xs text-base-content/60">Google sign-in is not configured yet.</p>}
+
+            {/* 1-Click Demo Admin Access */}
+            <div className="mt-4 p-3.5 rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/30 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-[#173b69] dark:text-blue-300 flex items-center gap-1.5">
+                  <ShieldCheck size={15} />
+                  Public Showcase Access
+                </span>
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">
+                  1-Click
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleDemoAdminLogin}
+                disabled={demoLoading}
+                className="w-full h-10 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.98] disabled:opacity-60"
+              >
+                <ShieldCheck size={16} />
+                <span>{demoLoading ? "Signing in as Demo Admin..." : "Demo Login as Admin"}</span>
+              </button>
+            </div>
 
             {/* Bottom Divider */}
             <div className="divider mt-7 mb-5"></div>

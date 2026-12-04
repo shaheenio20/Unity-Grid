@@ -3,7 +3,7 @@ import http from "http";
 import { Server } from "socket.io";
 import cors from "cors";
 import "dotenv/config";
-import { toNodeHandler } from "better-auth/node";
+import { toNodeHandler, fromNodeHeaders } from "better-auth/node";
 import { connectDB } from "./config/db.js";
 import { auth } from "./config/betterAuth.js";
 import { requireAuth } from "./middleware/requireRole.js";
@@ -73,6 +73,73 @@ app.use("/api/crisis", crisisRoutes);
 app.use("/api/ledger", ledgerRoutes);
 app.use("/api/department-workspace", departmentWorkspaceRoutes);
 app.use("/api/messages", messageRoutes);
+
+// Public 1-Click Demo Admin Login (for showcasing Admin capabilities)
+app.post("/api/demo-admin-login", async (req, res) => {
+  try {
+    const demoEmail = process.env.DEMO_ADMIN_EMAIL || "demo-admin@unitygrid.app";
+    const demoPassword = process.env.DEMO_ADMIN_PASSWORD || "DemoAdmin#2026!";
+
+    let existingUser = await User.findOne({ email: demoEmail });
+    if (!existingUser) {
+      await auth.api.signUpEmail({
+        body: {
+          name: "Demo Admin",
+          email: demoEmail,
+          password: demoPassword,
+        },
+      });
+      existingUser = await User.findOne({ email: demoEmail });
+    }
+
+    if (existingUser && (existingUser.role !== "Admin" || !existingUser.profileCompleted)) {
+      existingUser.role = "Admin";
+      existingUser.profileCompleted = true;
+      existingUser.emailVerified = true;
+      await existingUser.save();
+    }
+
+    const authRes = await auth.api.signInEmail({
+      body: {
+        email: demoEmail,
+        password: demoPassword,
+      },
+      headers: fromNodeHeaders(req.headers),
+      asResponse: true,
+    });
+
+    if (!authRes.ok) {
+      const errBody = await authRes.json().catch(() => ({}));
+      return res.status(401).json({
+        success: false,
+        message: errBody.message || "Demo admin sign-in failed.",
+      });
+    }
+
+    const setCookies =
+      typeof authRes.headers.getSetCookie === "function"
+        ? authRes.headers.getSetCookie()
+        : authRes.headers.get("set-cookie")
+        ? [authRes.headers.get("set-cookie")]
+        : [];
+
+    if (setCookies.length > 0) {
+      res.setHeader("Set-Cookie", setCookies);
+    }
+
+    const data = await authRes.json().catch(() => ({}));
+    return res.json({
+      success: true,
+      user: data?.user || { email: demoEmail, name: "Demo Admin", role: "Admin" },
+    });
+  } catch (error) {
+    console.error("Demo admin login error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Could not complete demo admin login.",
+    });
+  }
+});
 
 // Public System Mode endpoint
 app.get("/api/system/mode", async (req, res) => {
