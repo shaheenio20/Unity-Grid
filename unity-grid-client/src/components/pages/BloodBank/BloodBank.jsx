@@ -508,8 +508,11 @@ const BloodBank = () => {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans pb-20">
       {/* ──────────────── HERO & EMERGENCY SUMMARY ──────────────── */}
-      <section className="bg-gradient-to-b from-[#101b33] via-[#172b53] to-[#12213f] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-lg">
-        <div className="max-w-6xl mx-auto">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0d162c] via-[#172b53] to-[#111e38] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-lg">
+        <div className="absolute inset-0 ug-hero-grid opacity-60 pointer-events-none" />
+        <div className="absolute -top-10 right-1/4 size-80 rounded-full bg-red-500/15 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-12 left-10 size-72 rounded-full bg-blue-500/15 blur-3xl pointer-events-none animate-float-slower" />
+        <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30 text-xs font-bold mb-3 backdrop-blur-xs">
@@ -751,7 +754,7 @@ const BloodBank = () => {
                   return (
                     <div
                       key={req._id}
-                      className={`rounded-3xl border bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
+                      className={`ug-card-lift animate-fade-up rounded-3xl border bg-white p-5 shadow-xs flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
                           ? "border-red-300 ring-2 ring-red-500/10"
                           : "border-slate-200/90"
                         }`}
@@ -810,7 +813,7 @@ const BloodBank = () => {
                                 </button>
 
                                 {openMenuId === req._id && (
-                                  <div className="absolute right-0 top-8 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  <div className="animate-pop-in absolute right-0 top-8 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
                                     {req.status === "Pending" && (
                                       <>
                                         <button
@@ -946,7 +949,7 @@ const BloodBank = () => {
                               </button>
 
                               {openShareId === req._id && (
-                                <div className="absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
                                   <button
                                     type="button"
                                     onClick={() => {

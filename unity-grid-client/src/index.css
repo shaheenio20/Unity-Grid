@@ -239,3 +239,83 @@ html[data-theme="dark"] :is(.swal2-title, .swal2-html-container),
 html.dark :is(.swal2-title, .swal2-html-container) {
   color: #f1f5f9 !important;
 }
+
+/* ──────────────── ATMOSPHERIC BACKGROUND & MOTION ──────────────── */
+body {
+  background-color: #f8fafc;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html[data-theme="dark"] body,
+html.dark body {
+  background-color: #070b14;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+html[data-theme="dark"] .bg-\[\#f8fafc\],
+html.dark .bg-\[\#f8fafc\] {
+  background-color: #070b14 !important;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-\[\#f8fafc\] {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Subtle architectural grid overlay for hero banners */
+.ug-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Tactile card hover elevation */
+.ug-card-lift {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
+}
+.ug-card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.12);
+}
+html[data-theme="dark"] .ug-card-lift:hover,
+html.dark .ug-card-lift:hover {
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* Animated shimmer overlay for live telemetry gauges */
+.ug-shimmer-bar {
+  position: relative;
+  overflow: hidden;
+}
+.ug-shimmer-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: ugShimmer 2.6s ease-in-out infinite;
+}
+@keyframes ugShimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ug-card-lift:hover {
+    transform: none;
+  }
+  .ug-shimmer-bar::after,
+  .animate-float-slow,
+  .animate-float-slower,
+  .animate-fade-up,
+  .animate-pop-in {
+    animation: none !important;
+  }
+}

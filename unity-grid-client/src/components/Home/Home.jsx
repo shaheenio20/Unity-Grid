@@ -175,12 +175,13 @@ function Home() {
   return (
     <main className="bg-[#f8fafc] text-slate-800 font-sans pb-24">
       {/* ──────────────── 1. HERO SECTION ──────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#101b33] via-[#16274b] to-[#111f3d] text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-xl">
-        {/* Subtle Ambient Glows */}
-        <div className="absolute top-0 right-1/4 size-96 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-10 size-80 rounded-full bg-red-600/10 blur-3xl pointer-events-none" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0b1326] via-[#132347] to-[#0f1a36] text-white pt-12 pb-24 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-xl">
+        {/* Architectural Grid & Floating Ambient Glows */}
+        <div className="absolute inset-0 ug-hero-grid opacity-70 pointer-events-none" />
+        <div className="absolute -top-12 right-1/5 size-96 rounded-full bg-blue-500/15 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-16 left-8 size-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none animate-float-slower" />
 
-        <div className="max-w-6xl mx-auto relative z-10">
+        <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left Column: Headlines & CTAs */}
             <div className="lg:col-span-7 space-y-6">
@@ -352,8 +353,8 @@ function Home() {
       </section>
 
       {/* ──────────────── THEME 02: CONNECT COMMUNITIES 3-PILLAR SHOWCASE ──────────────── */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl p-5 sm:p-8">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 animate-fade-up" style={{ animationDelay: "80ms" }}>
+        <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-xl p-5 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-300 text-[11px] font-black uppercase tracking-wider mb-2">
@@ -375,7 +376,7 @@ function Home() {
           {/* 3 Pillars Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
             {/* Pillar 1: Civic Services & Local Solutions */}
-            <div className="rounded-2xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-b from-blue-50/50 dark:from-blue-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div className="group ug-card-lift rounded-2xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-b from-blue-50/50 dark:from-blue-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-blue-100 dark:border-blue-900/40">
                   <span className="size-10 rounded-xl bg-blue-600 text-white font-black text-sm flex items-center justify-center shadow-xs">
@@ -421,7 +422,7 @@ function Home() {
             </div>
 
             {/* Pillar 2: Environment & Responsible Living */}
-            <div className="rounded-2xl border border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/50 dark:from-teal-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div className="group ug-card-lift rounded-2xl border border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/50 dark:from-teal-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-teal-100 dark:border-teal-900/40">
                   <span className="size-10 rounded-xl bg-teal-600 text-white font-black text-sm flex items-center justify-center shadow-xs">
@@ -467,7 +468,7 @@ function Home() {
             </div>
 
             {/* Pillar 3: Community Support & Collaboration */}
-            <div className="rounded-2xl border border-rose-100 dark:border-rose-900/40 bg-gradient-to-b from-rose-50/50 dark:from-rose-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between hover:shadow-md transition">
+            <div className="group ug-card-lift rounded-2xl border border-rose-100 dark:border-rose-900/40 bg-gradient-to-b from-rose-50/50 dark:from-rose-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-rose-100 dark:border-rose-900/40">
                   <span className="size-10 rounded-xl bg-rose-600 text-white font-black text-sm flex items-center justify-center shadow-xs">
@@ -552,7 +553,7 @@ function Home() {
             showcaseRequests.map((req) => (
               <div
                 key={req._id}
-                className={`rounded-2xl border bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
+                className={`ug-card-lift rounded-2xl border bg-white p-5 shadow-xs flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
                     ? "border-red-300 ring-2 ring-red-500/10"
                     : "border-slate-200"
                   }`}
