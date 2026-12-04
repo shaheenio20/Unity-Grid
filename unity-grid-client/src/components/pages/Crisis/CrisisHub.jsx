@@ -584,8 +584,8 @@ export default function CrisisHub({ initialTab = "sos" }) {
           </div>
 
           {/* KPI Ribbon */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800">
-            <div className="rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+          <div className="ug-stagger grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="ug-card-lift rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300 flex items-center gap-1">
                 <AlertTriangle size={12} /> Active SOS Tickets
               </p>
@@ -593,7 +593,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{inProgressTicketsCount} Team Dispatched</p>
             </div>
 
-            <div className="rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+            <div className="ug-card-lift rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-300 flex items-center gap-1">
                 <CheckCircle2 size={12} /> Rescued & Resolved
               </p>
@@ -601,7 +601,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Verified Safe</p>
             </div>
 
-            <div className="rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
+            <div className="ug-card-lift rounded-2xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/10 p-3.5 sm:p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 Total Relief Raised
               </p>
@@ -609,7 +609,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{ledgerSummary.donationsCount} Contributors</p>
             </div>
 
-            <div className="rounded-2xl bg-emerald-50/90 dark:bg-emerald-500/10 border border-emerald-200/90 dark:border-emerald-500/20 p-3.5 sm:p-4 shadow-2xs">
+            <div className="ug-card-lift rounded-2xl bg-emerald-50/90 dark:bg-emerald-500/10 border border-emerald-200/90 dark:border-emerald-500/20 p-3.5 sm:p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                 Available Relief Fund
               </p>
@@ -840,7 +840,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="ug-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {filteredTickets.map((t) => (
                   <div
                     key={t._id}

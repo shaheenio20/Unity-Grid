@@ -747,7 +747,7 @@ const BloodBank = () => {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="ug-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {requests.map((req) => {
                   const canManage = Boolean(isAdmin);
 
@@ -1062,14 +1062,14 @@ const BloodBank = () => {
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="ug-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {donors.map((donor) => {
                   const canManageDonor = Boolean(isAdmin);
 
                   return (
                     <div
                       key={donor._id}
-                      className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between"
+                      className="ug-card-lift rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs flex flex-col justify-between"
                     >
                       <div>
                         {/* Donor Profile Header */}

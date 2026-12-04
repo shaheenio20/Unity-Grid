@@ -257,7 +257,7 @@ function Home() {
             {/* Right Column: Hero Graphic & Quick Interactive Card */}
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative w-full max-w-md">
-                <div className="rounded-3xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/15 p-6 backdrop-blur-xl shadow-xl space-y-4">
+                <div className="ug-card-lift rounded-3xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/15 p-6 backdrop-blur-xl shadow-xl space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
                     <div className="flex items-center gap-2.5">
                       <div className="size-9 rounded-xl bg-red-600 flex items-center justify-center text-white shadow-md">
@@ -315,8 +315,8 @@ function Home() {
           </div>
 
           {/* ──────────────── 2. QUICK IMPACT STATS BAR ──────────────── */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-12 pt-8 border-t border-slate-200/80 dark:border-slate-700/60">
-            <div className="rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
+          <div className="ug-stagger grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-12 pt-8 border-t border-slate-200/80 dark:border-slate-700/60">
+            <div className="ug-card-lift rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Verified Donors
               </p>
@@ -324,7 +324,7 @@ function Home() {
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Campus & Sylhet Regional</p>
             </div>
 
-            <div className="rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
+            <div className="ug-card-lift rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Active Clubs & Forums
               </p>
@@ -332,7 +332,7 @@ function Home() {
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Across {departments.length || 3} Departments</p>
             </div>
 
-            <div className="rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
+            <div className="ug-card-lift rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Events & Contests
               </p>
@@ -380,7 +380,7 @@ function Home() {
           </div>
 
           {/* 3 Pillars Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+          <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
             {/* Pillar 1: Civic Services & Local Solutions */}
             <div className="group ug-card-lift rounded-2xl border border-blue-100 dark:border-blue-900/40 bg-gradient-to-b from-blue-50/50 dark:from-blue-950/30 to-white dark:to-slate-900/80 p-5 flex flex-col justify-between">
               <div>
@@ -548,7 +548,7 @@ function Home() {
         </div>
 
         {/* Requests Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+        <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           {showcaseRequests.length === 0 ? (
             <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
               <CheckCircle2 size={32} className="mx-auto text-emerald-500 mb-2" />
@@ -649,7 +649,7 @@ function Home() {
         </div>
 
         {/* Events Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+        <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           {showcaseEvents.length === 0 ? (
             <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
               <Calendar size={32} className="mx-auto text-slate-300 mb-2" />
@@ -660,7 +660,7 @@ function Home() {
             showcaseEvents.map((ev) => (
               <div
                 key={ev._id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between"
+                className="ug-card-lift rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -746,7 +746,7 @@ function Home() {
         </div>
 
         {/* Clubs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+        <div className="ug-stagger grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
           {showcaseClubs.length === 0 ? (
             <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center text-xs text-slate-400">
               <Building2 size={32} className="mx-auto text-slate-300 mb-2" />
@@ -756,7 +756,7 @@ function Home() {
             showcaseClubs.map((club) => (
               <div
                 key={club._id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between"
+                className="ug-card-lift rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
@@ -804,9 +804,9 @@ function Home() {
 
       {/* ──────────────── 6. CRISIS & RELIEF TRANSPARENCY HUB ──────────────── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="ug-stagger grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Card 1: Emergency Flood & Crisis SOS Hub */}
-          <div className="relative overflow-hidden rounded-2xl border border-rose-200/80 bg-gradient-to-br from-white via-rose-50/20 to-rose-100/30 p-6 shadow-xs hover:shadow-md transition">
+          <div className="ug-card-lift relative overflow-hidden rounded-2xl border border-rose-200/80 bg-gradient-to-br from-white via-rose-50/20 to-rose-100/30 p-6 shadow-xs">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="size-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-xs shrink-0">
@@ -870,7 +870,7 @@ function Home() {
           </div>
 
           {/* Card 2: 100% Transparent Relief Ledger */}
-          <div className="relative overflow-hidden rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/20 to-emerald-100/30 p-6 shadow-xs hover:shadow-md transition">
+          <div className="ug-card-lift relative overflow-hidden rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/20 to-emerald-100/30 p-6 shadow-xs">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="size-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs shrink-0">
