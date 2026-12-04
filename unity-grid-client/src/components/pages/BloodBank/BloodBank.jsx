@@ -669,12 +669,12 @@ const BloodBank = () => {
               <button
                 type="button"
                 onClick={() => setShowSylhetModal(true)}
-                className="w-full sm:w-auto rounded-xl px-3.5 py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 shadow-2xs"
+                className="w-full sm:w-auto rounded-xl px-3.5 py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-[#173b69] border border-slate-200 shadow-2xs"
                 title="Browse 370+ Sylhet Regional Donors from PDF sheet"
               >
-                <Users size={13} className="text-red-600" />
+                <Users size={13} className="text-[#173b69]" />
                 <span>More Donors (Sylhet)</span>
-                <span className="rounded-full bg-red-200 text-red-900 px-1.5 py-0.2 text-[9px] sm:text-[10px] font-black">
+                <span className="rounded-full bg-[#173b69]/10 text-[#173b69] px-1.5 py-0.2 text-[9px] sm:text-[10px] font-black">
                   376
                 </span>
               </button>
@@ -712,8 +712,8 @@ const BloodBank = () => {
                 key={bg}
                 onClick={() => setSelectedGroup(bg)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-black transition shrink-0 ${selectedGroup === bg
-                    ? "bg-red-600 text-white shadow-xs"
-                    : "bg-white border border-slate-200 text-slate-700 hover:border-red-300 hover:text-red-600"
+                    ? "bg-[#173b69] text-white shadow-xs"
+                    : "bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-[#173b69]"
                   }`}
               >
                 {bg}
@@ -921,7 +921,7 @@ const BloodBank = () => {
                           <div className="flex items-center gap-2 relative">
                             <a
                               href={`tel:${req.contactNumber}`}
-                              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 px-2.5 text-xs font-bold transition shadow-xs truncate"
+                              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-2.5 text-xs font-bold transition shadow-xs truncate"
                             >
                               <Phone size={13} className="shrink-0" />
                               <span className="truncate">Call Now</span>
@@ -929,7 +929,7 @@ const BloodBank = () => {
                             <button
                               type="button"
                               onClick={() => handleEmergencyChat(req)}
-                              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-red-300 dark:border-red-900/50 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 py-2 px-2.5 text-xs font-bold transition shadow-2xs truncate"
+                              className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#173b69] dark:text-blue-300 py-2 px-2.5 text-xs font-bold transition shadow-2xs truncate"
                               title="Start emergency live triage and chat with dispatch admin"
                             >
                               <MessageSquare size={13} className="shrink-0" />

@@ -72,7 +72,7 @@ function Navbar() {
           {authError}
         </p>
       )}
-      <div className="bg-[#a81720] px-4 py-[9px] text-center text-[10px] font-semibold tracking-[.25px] text-white max-[600px]:text-[9px]">
+      <div className="bg-[#173b69] dark:bg-[#0f172a] px-4 py-[9px] text-center text-[10px] font-semibold tracking-[.25px] text-white max-[600px]:text-[9px]">
         UNITYGRID · CAMPUS & COMMUNITY SUPPORT NETWORK
       </div>
       <nav className="mx-auto flex min-h-[68px] w-[min(1180px,calc(100%-48px))] items-center gap-8 max-[1000px]:w-[calc(100%-32px)] max-[760px]:min-h-[62px] max-[760px]:flex-wrap max-[760px]:gap-3" aria-label="Main navigation">

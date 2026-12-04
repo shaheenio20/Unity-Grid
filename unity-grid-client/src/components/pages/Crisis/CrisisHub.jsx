@@ -566,7 +566,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
               <button
                 type="button"
                 onClick={() => handleTabChange("parser")}
-                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 text-xs font-bold shadow-sm shadow-rose-600/20 transition active:scale-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white px-4 py-2.5 text-xs font-bold shadow-sm transition active:scale-95"
               >
                 <Sparkles size={15} />
                 <span>Post SOS with AI</span>
@@ -703,11 +703,11 @@ export default function CrisisHub({ initialTab = "sos" }) {
               type="button"
               onClick={() => handleTabChange("sos")}
               className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${activeTab === "sos"
-                  ? "bg-rose-700 text-white shadow-xs"
+                  ? "bg-[#173b69] text-white shadow-xs"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
                 }`}
             >
-              <AlertTriangle size={14} className={activeTab === "sos" ? "text-white" : "text-rose-600"} />
+              <AlertTriangle size={14} className={activeTab === "sos" ? "text-rose-300" : "text-rose-600"} />
               <span>Live SOS Rescue Board</span>
               <span className="rounded-full bg-black/20 px-1.5 py-0.2 text-[10px] font-black">
                 {tickets.length}
@@ -1030,7 +1030,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                       <div className="flex items-center gap-2 relative">
                         <a
                           href={`tel:${t.contactInfo}`}
-                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2 px-2.5 text-xs font-bold transition shadow-xs truncate"
+                          className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-2.5 text-xs font-bold transition shadow-xs truncate"
                         >
                           <Phone size={13} className="shrink-0" />
                           <span className="truncate">Call Now</span>

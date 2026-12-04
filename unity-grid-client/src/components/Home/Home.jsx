@@ -198,7 +198,7 @@ function Home() {
 
               <h1 className="text-3xl sm:text-5xl lg:text-5xl font-black tracking-tight leading-[1.15] text-slate-900 dark:text-white">
                 Stronger campus communities{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 dark:from-red-400 dark:via-rose-300 dark:to-amber-300">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#173b69] via-blue-600 to-teal-500 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-300">
                   start here.
                 </span>
               </h1>
@@ -211,9 +211,9 @@ function Home() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   to="/blood"
-                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-lg shadow-red-600/25 transition active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-lg shadow-blue-950/20 transition active:scale-95"
                 >
-                  <Droplet size={16} className="fill-white" />
+                  <Droplet size={16} className="text-red-400 fill-red-400" />
                   <span>Blood Network</span>
                   <ArrowRight size={14} />
                 </Link>
@@ -304,7 +304,7 @@ function Home() {
 
                   <Link
                     to="/blood"
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2.5 text-xs font-bold transition shadow-xs"
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white py-2.5 text-xs font-bold transition shadow-xs"
                   >
                     <span>Check Emergency Donors</span>
                     <ChevronRight size={14} />
@@ -504,7 +504,7 @@ function Home() {
               <div className="mt-5 pt-3 border-t border-rose-100 dark:border-rose-900/40">
                 <Link
                   to="/blood"
-                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white py-2 text-xs font-bold transition shadow-xs"
+                  className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white py-2 text-xs font-bold transition shadow-xs"
                 >
                   <span>Open Blood & Support Network</span>
                   <ArrowRight size={13} />
@@ -600,7 +600,7 @@ function Home() {
                   {req.status === "Pending" ? (
                     <a
                       href={`tel:${req.contactNumber}`}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold transition shadow-xs"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white py-2 text-xs font-bold transition shadow-xs"
                     >
                       <Phone size={13} /> Call {req.contactNumber}
                     </a>
@@ -847,16 +847,16 @@ function Home() {
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link
                 to="/crisis"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white text-xs font-bold transition shadow-xs"
               >
                 Open Live SOS Board
                 <ArrowRight size={14} />
               </Link>
               <Link
                 to="/crisis?tab=parser"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition"
               >
-                <Sparkles size={14} className="text-rose-600" />
+                <Sparkles size={14} className="text-blue-600" />
                 Parse SOS with AI
               </Link>
             </div>
