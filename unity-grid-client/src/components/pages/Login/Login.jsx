@@ -6,6 +6,7 @@ import { ShieldCheck, Mail, Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { authClient } from "../../../lib/authClient";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showAlert } from "../../../lib/alerts";
+import "../Register/AuthPages.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -90,7 +91,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-base-200 flex items-center justify-center p-4 md:p-8">
+    <div className="auth-page bg-base-200 flex items-center justify-center p-4 md:p-8">
       <div className="w-full max-w-[960px] md:min-h-[560px] bg-base-100 rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
         {/* LEFT SIDE */}
         <div className="hidden md:flex flex-col justify-between p-8 lg:p-9 text-white bg-gradient-to-br from-[#2d6793] to-[#040d15]">
@@ -188,7 +189,7 @@ const Login = () => {
                   </span>
                 </label>
 
-                <div className="flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500">
+                <div className="auth-input-wrap flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500">
                   <Mail size={19} className="text-gray-500" />
 
                   <input
@@ -214,7 +215,7 @@ const Login = () => {
                   </span>
                 </label>
 
-                <div className="flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500">
+                <div className="auth-input-wrap flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500">
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"

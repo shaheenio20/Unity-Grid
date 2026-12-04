@@ -2,6 +2,7 @@ import express from "express";
 import { Event } from "../models/Event.js";
 import { Club } from "../models/Club.js";
 import { requireRole } from "../middleware/requireRole.js";
+import { notifyEventChange } from "../utils/eventNotifications.js";
 
 const router = express.Router();
 
@@ -111,6 +112,7 @@ router.patch("/:eventId", requireRole(["Admin", "Member"]), async (req, res) => 
     if (startDate) updates.startDate = new Date(startDate);
     if (endDate !== undefined) updates.endDate = endDate ? new Date(endDate) : null;
 
+    const before = await Event.findById(req.params.eventId).lean();
     const event = await Event.findByIdAndUpdate(req.params.eventId, updates, {
       returnDocument: "after",
       runValidators: true,
@@ -119,6 +121,8 @@ router.patch("/:eventId", requireRole(["Admin", "Member"]), async (req, res) => 
     if (!event) {
       return res.status(404).json({ success: false, message: "Event not found." });
     }
+
+    try { await notifyEventChange(before, event); } catch (error) { console.error("Event notification failed:", error.message); }
 
     return res.json({ success: true, event });
   } catch (error) {
@@ -187,5 +191,17 @@ router.post(
     }
   }
 );
+
+router.delete("/:eventId/volunteer", requireRole(["Student", "Member", "Admin"]), async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.eventId);
+    if (!event) return res.status(404).json({ success: false, message: "Event not found." });
+    if (event.status !== "Upcoming" || event.startDate <= new Date()) return res.status(400).json({ success: false, message: "Registration can only be cancelled before an upcoming event starts." });
+    const userId = req.user.id || req.user._id;
+    const result = await Event.updateOne({ _id: event._id, volunteers: userId, status: "Upcoming", startDate: { $gt: new Date() } }, { $pull: { volunteers: userId } });
+    if (!result.modifiedCount) return res.status(404).json({ success: false, message: "Active registration not found." });
+    return res.json({ success: true, message: "Registration cancelled." });
+  } catch { return res.status(500).json({ success: false, message: "Could not cancel registration." }); }
+});
 
 export default router;

@@ -7,12 +7,17 @@ import { Club } from "../models/Club.js";
 import { Event } from "../models/Event.js";
 import { DepartmentMember } from "../models/DepartmentMember.js";
 import { isValidFacultyPhoto } from "../utils/facultyPhoto.js";
+import { ProfileChangeRequest } from "../models/ProfileChangeRequest.js";
+import { Announcement } from "../models/Announcement.js";
+import { notifyEventChange } from "../utils/eventNotifications.js";
+import { UserNotification } from "../models/UserNotification.js";
+import { lightweightMembers } from "../utils/memberDirectory.js";
 
 const router = express.Router();
 router.use(requireRole(["Department"]));
 router.use(async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id || req.user._id).lean();
+    const user = await User.findById(req.user.id || req.user._id).select("department").lean();
     if (!user?.department || !mongoose.isValidObjectId(user.department)) return res.status(403).json({ success: false, message: "No valid department is assigned to this account." });
     req.departmentId = user.department;
     next();
@@ -41,9 +46,69 @@ router.patch("/profile", async (req, res) => {
 
 router.get("/members", async (req, res) => {
   try {
-    const members = await DepartmentMember.find({ departmentId: req.departmentId }).populate("clubId", "name code").sort({ name: 1 }).lean();
+    const { type, lightweight } = req.query;
+    if (type && !["faculty", "forum"].includes(type)) return res.status(400).json({ success: false, message: "Invalid member type." });
+    const members = lightweight === "1" ? await lightweightMembers(req.departmentId, type) : await DepartmentMember.find({ departmentId: req.departmentId, ...(type ? { type } : {}) }).populate("clubId", "name code").sort({ name: 1 }).lean();
     return res.json({ success: true, members });
   } catch { return res.status(500).json({ success: false, message: "Could not load member profiles." }); }
+});
+
+router.get("/reviews", async (req, res) => {
+  try {
+    const departmentIds = [String(req.departmentId), new mongoose.Types.ObjectId(req.departmentId)];
+    const [faculty, profileRequests] = await Promise.all([
+      User.find({ department: { $in: departmentIds }, accountType: "Faculty", profileCompleted: true, facultyVerification: { $ne: "approved" } }).select("name email emailVerified designation facultyVerification").sort({ name: 1 }).lean(),
+      ProfileChangeRequest.find({ departmentId: req.departmentId, status: "pending" }).populate("userId", "name email studentId").populate("requestedDepartmentId", "name code").sort({ createdAt: 1 }).lean(),
+    ]);
+    return res.json({ success: true, faculty, profileRequests });
+  } catch { return res.status(500).json({ success: false, message: "Could not load review requests." }); }
+});
+
+router.patch("/reviews/faculty/:id", async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id) || !["approved", "rejected"].includes(req.body.status)) return res.status(400).json({ success: false, message: "Invalid review." });
+    const departmentIds = [String(req.departmentId), new mongoose.Types.ObjectId(req.departmentId)];
+    const user = await User.findOneAndUpdate({ _id: req.params.id, department: { $in: departmentIds }, accountType: "Faculty", profileCompleted: true, facultyVerification: { $ne: "approved" } }, { facultyVerification: req.body.status, facultyVerifiedAt: new Date(), facultyVerifiedBy: req.user.id || req.user._id }, { returnDocument: "after", runValidators: true }).select("name facultyVerification").lean();
+    if (!user) return res.status(404).json({ success: false, message: "Faculty request not found in your department." });
+    return res.json({ success: true, user });
+  } catch { return res.status(500).json({ success: false, message: "Could not save the review." }); }
+});
+
+router.patch("/reviews/profile/:id", async (req, res) => {
+  let session;
+  try {
+    if (!mongoose.isValidObjectId(req.params.id) || !["approved", "rejected"].includes(req.body.status)) return res.status(400).json({ success: false, message: "Invalid review." });
+    session = await mongoose.startSession();
+    await session.withTransaction(async () => {
+      const review = await ProfileChangeRequest.findOne({ _id: req.params.id, departmentId: req.departmentId, status: "pending" }).session(session);
+      if (!review) { const error = new Error("Pending request not found."); error.status = 404; throw error; }
+      if (req.body.status === "approved") {
+        const departmentIds = [String(req.departmentId), new mongoose.Types.ObjectId(req.departmentId)];
+        const user = await User.findOneAndUpdate({ _id: review.userId, department: { $in: departmentIds }, accountType: "Student" }, { department: String(review.requestedDepartmentId), studentId: review.requestedStudentId }, { returnDocument: "after", runValidators: true, session });
+        if (!user) { const error = new Error("Account or department changed; review the request again."); error.status = 409; throw error; }
+      }
+      review.status = req.body.status; review.reviewedBy = req.user.id || req.user._id; review.reviewedAt = new Date(); await review.save({ session });
+    });
+    return res.json({ success: true });
+  } catch (error) { return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : "Could not save the review." }); }
+  finally { if (session) await session.endSession(); }
+});
+
+router.get("/announcements", async (req, res) => {
+  try { return res.json({ success: true, announcements: await Announcement.find({ departmentId: req.departmentId }).sort({ createdAt: -1 }).limit(50).lean() }); }
+  catch { return res.status(500).json({ success: false, message: "Could not load announcements." }); }
+});
+router.post("/announcements", async (req, res) => {
+  try {
+    const { title, body } = req.body;
+    if (typeof title !== "string" || !title.trim() || title.length > 160 || typeof body !== "string" || !body.trim() || body.length > 3000) return res.status(400).json({ success: false, message: "Enter a valid title and announcement." });
+    const announcement = await Announcement.create({ departmentId: req.departmentId, title: title.trim(), body: body.trim(), createdBy: req.user.id || req.user._id });
+    try {
+      const recipients = await User.find({ department: { $in: [String(req.departmentId), new mongoose.Types.ObjectId(req.departmentId)] }, accountType: { $in: ["Student", "Faculty"] }, profileCompleted: true }).select("_id").lean();
+      if (recipients.length) await UserNotification.insertMany(recipients.map((user) => ({ userId: user._id, title: "Department announcement", message: announcement.title })));
+    } catch (error) { console.error("Announcement notification failed:", error.message); }
+    return res.status(201).json({ success: true, announcement });
+  } catch { return res.status(500).json({ success: false, message: "Could not publish announcement." }); }
 });
 
 const validateMember = async (body, departmentId) => {
@@ -79,7 +144,9 @@ router.post("/members", async (req, res) => {
 router.patch("/members/:id", async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid profile." });
-    const { data, error } = await validateMember(req.body, req.departmentId);
+    const existing = req.body.photo === undefined ? await DepartmentMember.findOne({ _id: req.params.id, departmentId: req.departmentId }).select("photo").lean() : null;
+    if (req.body.photo === undefined && !existing) return res.status(404).json({ success: false, message: "Profile not found." });
+    const { data, error } = await validateMember(existing ? { ...req.body, photo: existing.photo || "" } : req.body, req.departmentId);
     if (error) return res.status(400).json({ success: false, message: error });
     const member = await DepartmentMember.findOneAndUpdate({ _id: req.params.id, departmentId: req.departmentId }, data, { returnDocument: "after", runValidators: true });
     if (!member) return res.status(404).json({ success: false, message: "Profile not found." });
@@ -111,8 +178,11 @@ router.patch("/events/:id/status", async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id) || !["Upcoming", "Ongoing", "Completed", "Cancelled"].includes(req.body.status)) return res.status(400).json({ success: false, message: "Invalid event or status." });
     const clubs = await Club.find({ departmentId: req.departmentId }).select("_id").lean();
-    const event = await Event.findOneAndUpdate({ _id: req.params.id, clubId: { $in: clubs.map((club) => club._id) } }, { status: req.body.status }, { returnDocument: "after", runValidators: true });
+    const filter = { _id: req.params.id, clubId: { $in: clubs.map((club) => club._id) } };
+    const before = await Event.findOne(filter).lean();
+    const event = await Event.findOneAndUpdate(filter, { status: req.body.status }, { returnDocument: "after", runValidators: true });
     if (!event) return res.status(404).json({ success: false, message: "Event not found in your department." });
+    try { await notifyEventChange(before, event); } catch (error) { console.error("Event notification failed:", error.message); }
     return res.json({ success: true, event });
   } catch { return res.status(500).json({ success: false, message: "Could not update event." }); }
 });
@@ -124,8 +194,11 @@ router.patch("/events/:id", async (req, res) => {
     const clubs = await Club.find({ departmentId: req.departmentId }).select("_id").lean();
     const ids = clubs.map((club) => club._id);
     if (!ids.some((id) => String(id) === clubId)) return res.status(403).json({ success: false, message: "Choose a club belonging to your department." });
-    const event = await Event.findOneAndUpdate({ _id: req.params.id, clubId: { $in: ids } }, { title: title.trim(), clubId, startDate, endDate: endDate || null, location: location.trim(), description: description.trim(), status }, { returnDocument: "after", runValidators: true });
+    const filter = { _id: req.params.id, clubId: { $in: ids } };
+    const before = await Event.findOne(filter).lean();
+    const event = await Event.findOneAndUpdate(filter, { title: title.trim(), clubId, startDate, endDate: endDate || null, location: location.trim(), description: description.trim(), status }, { returnDocument: "after", runValidators: true });
     if (!event) return res.status(404).json({ success: false, message: "Event not found in your department." });
+    try { await notifyEventChange(before, event); } catch (error) { console.error("Event notification failed:", error.message); }
     return res.json({ success: true, event });
   } catch { return res.status(500).json({ success: false, message: "Could not update event." }); }
 });
