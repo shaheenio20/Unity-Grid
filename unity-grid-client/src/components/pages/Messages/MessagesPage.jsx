@@ -877,15 +877,15 @@ export default function MessagesPage() {
         >
           {/* Admin Queue Counters / Filter Tabs */}
           {isAdmin ? (
-            <div className="p-3 border-b border-slate-100 bg-slate-50/50">
-              <div className="grid grid-cols-4 gap-1 p-1 bg-slate-200/60 rounded-xl text-[10px] font-black">
+            <div className="p-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/80">
+              <div className="grid grid-cols-4 gap-1 p-1 bg-slate-200/60 dark:bg-slate-800 rounded-xl text-[10px] font-black">
                 {["All", "Pending", "Active", "Resolved"].map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setStatusFilter(tab)}
                     className={`py-1.5 rounded-lg transition ${statusFilter === tab
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-white dark:bg-[#173b69] text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                       }`}
                   >
                     {tab}
@@ -1212,7 +1212,7 @@ export default function MessagesPage() {
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.needs && (
-                            <span className="text-blue-800 dark:text-blue-300 font-medium text-xs truncate max-w-full">
+                            <span className="text-blue-800 dark:text-slate-200 font-medium text-xs truncate max-w-full">
                               📦 {selectedConversation.emergencyMeta.needs}
                             </span>
                           )}
@@ -1623,7 +1623,7 @@ export default function MessagesPage() {
               )}
 
               {/* Input Bar */}
-              <div className="p-3 sm:p-4 bg-white border-t border-slate-200 shrink-0">
+              <div className="p-3 sm:p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
                 {selectedConversation.status === "Active" ? (
                   <form
                     onSubmit={handleSendMessage}
@@ -1655,7 +1655,7 @@ export default function MessagesPage() {
                     </button>
                   </form>
                 ) : (
-                  <div className="text-center text-xs text-slate-500 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl max-w-4xl mx-auto px-3">
+                  <div className="text-center text-xs text-slate-500 dark:text-slate-300 py-2 sm:py-2.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl max-w-4xl mx-auto px-3">
                     {selectedConversation.status === "Pending" ? (
                       isAdmin ? (
                         <p className="text-[11px] font-bold text-amber-800">
