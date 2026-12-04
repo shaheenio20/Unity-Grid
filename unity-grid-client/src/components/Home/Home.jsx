@@ -175,36 +175,35 @@ function Home() {
   return (
     <main className="bg-[#f8fafc] text-slate-800 font-sans pb-24">
       {/* ──────────────── 1. HERO SECTION ──────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0b1326] via-[#132347] to-[#0f1a36] text-white pt-12 pb-24 px-4 sm:px-6 lg:px-8 border-b border-slate-700/60 shadow-xl">
-        {/* Architectural Grid & Floating Ambient Glows */}
-        <div className="absolute inset-0 ug-hero-grid opacity-70 pointer-events-none" />
-        <div className="absolute -top-12 right-1/5 size-96 rounded-full bg-blue-500/15 blur-3xl pointer-events-none animate-float-slow" />
-        <div className="absolute -bottom-16 left-8 size-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none animate-float-slower" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#e8f0fe] via-[#f8fafc] to-[#ffeef0] dark:from-[#090d1a] dark:via-[#111b36] dark:to-[#1a1124] text-slate-900 dark:text-white pt-12 pb-24 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-slate-800 shadow-sm">
+        {/* Subtle Ambient Glows */}
+        <div className="absolute -top-12 right-1/5 size-96 rounded-full bg-blue-500/15 dark:bg-blue-500/20 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-16 left-8 size-80 rounded-full bg-rose-500/15 dark:bg-rose-500/20 blur-3xl pointer-events-none animate-float-slower" />
 
         <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left Column: Headlines & CTAs */}
             <div className="lg:col-span-7 space-y-6">
               {/* Dynamic Live Ticker / Pill */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold backdrop-blur-md transition">
-                <span className="size-2 rounded-full bg-red-400 animate-ping" />
-                <span className="text-red-300 font-bold">Live Campus Network</span>
-                <span className="text-slate-400">·</span>
-                <span className="text-slate-200 text-[11px]">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-slate-200 dark:border-white/20 text-xs font-semibold backdrop-blur-md shadow-2xs transition">
+                <span className="size-2 rounded-full bg-red-500 animate-ping" />
+                <span className="text-red-600 dark:text-red-300 font-bold">Live Campus Network</span>
+                <span className="text-slate-300 dark:text-slate-500">·</span>
+                <span className="text-slate-700 dark:text-slate-200 text-[11px]">
                   {activeRequestsCount > 0
                     ? `${activeRequestsCount} Urgent Blood Request${activeRequestsCount > 1 ? "s" : ""} Active`
                     : "Connecting Campus Clubs & Humanitarian Support"}
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-5xl font-black tracking-tight leading-[1.15] text-white">
+              <h1 className="text-3xl sm:text-5xl lg:text-5xl font-black tracking-tight leading-[1.15] text-slate-900 dark:text-white">
                 Stronger campus communities{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-rose-300 to-amber-300">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 dark:from-red-400 dark:via-rose-300 dark:to-amber-300">
                   start here.
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
                 UnityGrid connects Metropolitan University students, academic clubs, and humanitarian logistics — making it effortless to participate in campus life and save lives during emergencies.
               </p>
 
@@ -212,7 +211,7 @@ function Home() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   to="/blood"
-                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-lg shadow-red-900/40 transition active:scale-95"
+                  className="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white px-5 py-3 text-xs sm:text-sm font-bold shadow-lg shadow-red-600/25 transition active:scale-95"
                 >
                   <Droplet size={16} className="fill-white" />
                   <span>Blood Network</span>
@@ -221,15 +220,15 @@ function Home() {
 
                 <Link
                   to="/events"
-                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 text-white px-5 py-3 text-xs sm:text-sm font-bold border border-white/20 backdrop-blur-xs transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/90 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 text-slate-800 dark:text-white px-5 py-3 text-xs sm:text-sm font-bold border border-slate-200 dark:border-white/20 shadow-2xs backdrop-blur-xs transition"
                 >
-                  <Calendar size={16} />
+                  <Calendar size={16} className="text-blue-600 dark:text-blue-300" />
                   <span>Campus Events</span>
                 </Link>
 
                 <Link
                   to="/departments"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 px-4 py-3 text-xs sm:text-sm font-semibold border border-slate-700 transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900/5 dark:bg-slate-800/80 hover:bg-slate-900/10 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 px-4 py-3 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 transition"
                 >
                   <Building2 size={16} />
                   <span>Clubs & Societies</span>
@@ -237,19 +236,19 @@ function Home() {
               </div>
 
               {/* Verified Trust Strip */}
-              <div className="pt-4 flex items-center gap-4 text-xs text-slate-400">
+              <div className="pt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
                 <div className="flex items-center gap-1.5">
-                  <ShieldCheck size={16} className="text-emerald-400" />
+                  <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
                   <span>90-Day Cooldown Safe</span>
                 </div>
                 <span>•</span>
                 <div className="flex items-center gap-1.5">
-                  <Award size={16} className="text-amber-400" />
+                  <Award size={16} className="text-amber-500 dark:text-amber-400" />
                   <span>376+ Sylhet Donors</span>
                 </div>
                 <span>•</span>
                 <div className="flex items-center gap-1.5">
-                  <Sparkles size={16} className="text-blue-400" />
+                  <Sparkles size={16} className="text-blue-600 dark:text-blue-400" />
                   <span>Real-Time Updates</span>
                 </div>
               </div>
@@ -258,54 +257,54 @@ function Home() {
             {/* Right Column: Hero Graphic & Quick Interactive Card */}
             <div className="lg:col-span-5 flex justify-center">
               <div className="relative w-full max-w-md">
-                <div className="rounded-3xl bg-gradient-to-br from-white/10 to-white/5 border border-white/15 p-6 backdrop-blur-xl shadow-2xl space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                <div className="rounded-3xl bg-white/90 dark:bg-white/5 border border-slate-200/90 dark:border-white/15 p-6 backdrop-blur-xl shadow-xl space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
                     <div className="flex items-center gap-2.5">
                       <div className="size-9 rounded-xl bg-red-600 flex items-center justify-center text-white shadow-md">
                         <Droplet size={18} className="fill-white" />
                       </div>
                       <div>
-                        <p className="text-xs font-black text-white">Emergency Logistics Hub</p>
-                        <p className="text-[10px] text-slate-400">Metropolitan University, Sylhet</p>
+                        <p className="text-xs font-black text-slate-900 dark:text-white">Emergency Logistics Hub</p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400">Metropolitan University, Sylhet</p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
+                    <span className="rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
                       Online
                     </span>
                   </div>
 
                   {/* Featured Preview Item inside Hero */}
-                  <div className="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+                  <div className="rounded-2xl bg-slate-50/90 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 p-3.5 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                         Top Campus Priority
                       </span>
-                      <span className="text-[10px] font-bold text-red-300 bg-red-500/20 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-bold text-red-700 dark:text-red-300 bg-red-100 dark:bg-red-500/20 px-2 py-0.5 rounded-md">
                         24/7 Response
                       </span>
                     </div>
-                    <p className="text-xs font-bold text-white">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">
                       Verified Voluntary Blood Directory & Student Club Management
                     </p>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       Instant matching with eligible donors on campus and across Sylhet division hospitals.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 pt-1">
-                    <div className="rounded-xl bg-white/5 p-3 border border-white/10 text-center">
+                    <div className="rounded-xl bg-slate-50 dark:bg-white/5 p-3 border border-slate-200/70 dark:border-white/10 text-center">
                       <p className="text-[10px] font-black uppercase text-slate-400">Sylhet Donors</p>
-                      <p className="text-lg font-black text-white mt-0.5">376+</p>
+                      <p className="text-lg font-black text-slate-900 dark:text-white mt-0.5">376+</p>
                     </div>
-                    <div className="rounded-xl bg-white/5 p-3 border border-white/10 text-center">
+                    <div className="rounded-xl bg-slate-50 dark:bg-white/5 p-3 border border-slate-200/70 dark:border-white/10 text-center">
                       <p className="text-[10px] font-black uppercase text-slate-400">Active Societies</p>
-                      <p className="text-lg font-black text-white mt-0.5">{totalClubsCount}</p>
+                      <p className="text-lg font-black text-slate-900 dark:text-white mt-0.5">{totalClubsCount}</p>
                     </div>
                   </div>
 
                   <Link
                     to="/blood"
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600/90 hover:bg-red-600 text-white py-2.5 text-xs font-bold transition shadow-xs"
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2.5 text-xs font-bold transition shadow-xs"
                   >
                     <span>Check Emergency Donors</span>
                     <ChevronRight size={14} />
@@ -316,37 +315,37 @@ function Home() {
           </div>
 
           {/* ──────────────── 2. QUICK IMPACT STATS BAR ──────────────── */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-12 pt-8 border-t border-slate-700/60">
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-12 pt-8 border-t border-slate-200/80 dark:border-slate-700/60">
+            <div className="rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Verified Donors
               </p>
-              <p className="text-2xl font-black text-white mt-1">{totalDonorsCount}+</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Campus & Sylhet Regional</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalDonorsCount}+</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Campus & Sylhet Regional</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+            <div className="rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Active Clubs & Forums
               </p>
-              <p className="text-2xl font-black text-white mt-1">{totalClubsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Across {departments.length || 3} Departments</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalClubsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Across {departments.length || 3} Departments</p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+            <div className="rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 shadow-2xs">
               <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">
                 Events & Contests
               </p>
-              <p className="text-2xl font-black text-white mt-1">{totalEventsCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Hackathons & Fests</p>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalEventsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Hackathons & Fests</p>
             </div>
 
-            <div className="rounded-2xl bg-red-500/10 border border-red-500/20 p-4">
-              <p className="text-[10px] font-black uppercase tracking-wider text-red-300 flex items-center gap-1">
+            <div className="rounded-2xl bg-red-50/90 dark:bg-red-500/10 border border-red-200/80 dark:border-red-500/20 p-4 shadow-2xs">
+              <p className="text-[10px] font-black uppercase tracking-wider text-red-600 dark:text-red-300 flex items-center gap-1">
                 <AlertTriangle size={12} /> Active Blood Needs
               </p>
-              <p className="text-2xl font-black text-white mt-1">{activeRequestsCount}</p>
-              <p className="text-[10px] text-red-300/80 mt-0.5">Updated in real-time</p>
+              <p className="text-2xl font-black text-red-700 dark:text-white mt-1">{activeRequestsCount}</p>
+              <p className="text-[10px] text-red-600/80 dark:text-red-300/80 mt-0.5">Updated in real-time</p>
             </div>
           </div>
         </div>

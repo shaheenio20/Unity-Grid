@@ -237,11 +237,11 @@ export default function CrisisHub({ initialTab = "sos" }) {
           setParsedData((prev) =>
             prev
               ? {
-                  ...prev,
-                  location: prev.location.includes("maps.google.com")
-                    ? prev.location
-                    : `${prev.location} (GPS: ${mapLink})`,
-                }
+                ...prev,
+                location: prev.location.includes("maps.google.com")
+                  ? prev.location
+                  : `${prev.location} (GPS: ${mapLink})`,
+              }
               : prev
           );
         }
@@ -529,10 +529,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans pb-24">
       {/* ──────────────── 1. HERO & EMERGENCY STATUS BANNER ──────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#191018] via-[#2a1724] to-[#140e16] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-rose-900/40 shadow-xl">
-        <div className="absolute inset-0 ug-hero-grid opacity-55 pointer-events-none" />
-        <div className="absolute -top-10 right-1/4 size-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none animate-float-slow" />
-        <div className="absolute -bottom-12 left-10 size-72 rounded-full bg-teal-500/15 blur-3xl pointer-events-none animate-float-slower" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#064e3b] via-[#0f766e] to-[#0c4a6e] dark:from-[#042f2e] dark:via-[#0b3b42] dark:to-[#082032] text-white pt-10 pb-16 px-4 sm:px-6 lg:px-8 border-b border-teal-800/40 shadow-xl">
+        <div className="absolute inset-0 ug-hero-grid opacity-40 pointer-events-none" />
+        <div className="absolute -top-10 right-1/4 size-80 rounded-full bg-teal-300/15 blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-12 left-10 size-72 rounded-full bg-cyan-400/15 blur-3xl pointer-events-none animate-float-slower" />
         <div className="max-w-6xl mx-auto relative z-10 animate-fade-up">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
@@ -654,7 +654,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                   <div className="w-full bg-white/10 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
                     <div className="ug-shimmer-bar bg-amber-400 h-full rounded-full transition-all duration-500 w-[76%]" />
                   </div>
-                  <div className="flex justify-between text-[9px] text-amber-300/80 mt-0.5">
+                  <div className="flex justify-between gap-2 text-[9px] text-amber-300/80 mt-0.5">
                     <span>Warning: 10.8m</span>
                     <span className="font-bold">Caution (76%)</span>
                   </div>
@@ -669,7 +669,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                   <div className="w-full bg-white/10 dark:bg-slate-700 h-1.5 rounded-full mt-1 overflow-hidden">
                     <div className="ug-shimmer-bar bg-emerald-400 h-full rounded-full transition-all duration-500 w-[48%]" />
                   </div>
-                  <div className="flex justify-between text-[9px] text-emerald-300/80 mt-0.5">
+                  <div className="flex justify-between gap-2 text-[9px] text-emerald-300/80 mt-0.5">
                     <span>Danger: 13.5m</span>
                     <span className="font-bold">Normal (48%)</span>
                   </div>
@@ -703,11 +703,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
             <button
               type="button"
               onClick={() => handleTabChange("sos")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${
-                activeTab === "sos"
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${activeTab === "sos"
                   ? "bg-rose-700 text-white shadow-xs"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-              }`}
+                }`}
             >
               <AlertTriangle size={14} className={activeTab === "sos" ? "text-white" : "text-rose-600"} />
               <span>Live SOS Rescue Board</span>
@@ -719,11 +718,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
             <button
               type="button"
               onClick={() => handleTabChange("parser")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${
-                activeTab === "parser"
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${activeTab === "parser"
                   ? "bg-[#173b69] text-white shadow-xs"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-              }`}
+                }`}
             >
               <Sparkles size={14} className={activeTab === "parser" ? "text-amber-300" : "text-blue-600"} />
               <span>AI SOS Parser Console</span>
@@ -732,11 +730,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
             <button
               type="button"
               onClick={() => handleTabChange("ledger")}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${
-                activeTab === "ledger"
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition flex items-center gap-2 ${activeTab === "ledger"
                   ? "bg-emerald-700 text-white shadow-xs"
                   : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-              }`}
+                }`}
             >
               <Receipt size={14} className={activeTab === "ledger" ? "text-white" : "text-emerald-600"} />
               <span>Public Relief Ledger</span>
@@ -774,11 +771,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                     key={z}
                     type="button"
                     onClick={() => setSelectedZone(z)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition shrink-0 ${
-                      selectedZone === z
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition shrink-0 ${selectedZone === z
                         ? "bg-slate-800 text-white"
                         : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200"
-                    }`}
+                      }`}
                   >
                     {z}
                   </button>
@@ -794,11 +790,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                       key={st}
                       type="button"
                       onClick={() => setSelectedStatus(st)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        selectedStatus === st
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${selectedStatus === st
                           ? "bg-rose-700 text-white"
                           : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
+                        }`}
                     >
                       {st}
                     </button>
@@ -812,11 +807,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                       key={urg}
                       type="button"
                       onClick={() => setSelectedUrgency(urg)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        selectedUrgency === urg
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${selectedUrgency === urg
                           ? "bg-slate-900 text-white"
                           : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                      }`}
+                        }`}
                     >
                       {urg}
                     </button>
@@ -851,24 +845,22 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 {filteredTickets.map((t) => (
                   <div
                     key={t._id}
-                    className={`ug-card-lift animate-fade-up rounded-3xl border bg-white p-5 shadow-xs flex flex-col justify-between ${
-                      t.urgency === "Critical" && t.status === "Open"
+                    className={`ug-card-lift animate-fade-up rounded-3xl border bg-white p-5 shadow-xs flex flex-col justify-between ${t.urgency === "Critical" && t.status === "Open"
                         ? "border-rose-300 ring-2 ring-rose-500/10"
                         : "border-slate-200"
-                    }`}
+                      }`}
                   >
                     <div>
                       {/* Card Header: Urgency & Status */}
                       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
-                              t.urgency === "Critical"
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${t.urgency === "Critical"
                                 ? "bg-rose-100 text-rose-800 border border-rose-300 animate-pulse"
                                 : t.urgency === "High"
-                                ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                : "bg-blue-50 text-blue-800 border border-blue-200"
-                            }`}
+                                  ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                  : "bg-blue-50 text-blue-800 border border-blue-200"
+                              }`}
                           >
                             {t.urgency}
                           </span>
@@ -1357,11 +1349,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 <button
                   type="button"
                   onClick={() => setLedgerView("expenses")}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${
-                    ledgerView === "expenses"
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${ledgerView === "expenses"
                       ? "bg-slate-800 text-white"
                       : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                    }`}
                 >
                   <Receipt size={13} />
                   <span>Itemized Expenses & Receipts ({expenses.length})</span>
@@ -1370,11 +1361,10 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 <button
                   type="button"
                   onClick={() => setLedgerView("donations")}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${
-                    ledgerView === "donations"
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition flex items-center gap-1.5 ${ledgerView === "donations"
                       ? "bg-slate-800 text-white"
                       : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                    }`}
                 >
                   <DollarSign size={13} />
                   <span>Donation Feed ({donations.length})</span>
