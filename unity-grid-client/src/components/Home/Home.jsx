@@ -359,7 +359,7 @@ function Home() {
       </section>
 
       {/* ──────────────── THEME 02: CONNECT COMMUNITIES 3-PILLAR SHOWCASE ──────────────── */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 animate-fade-up" style={{ animationDelay: "80ms" }}>
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-10 animate-fade-up" style={{ animationDelay: "80ms" }}>
         <div className="rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-xl p-5 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
             <div>

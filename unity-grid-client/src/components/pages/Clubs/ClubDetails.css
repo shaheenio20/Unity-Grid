@@ -1,0 +1,48 @@
+.club-profile-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(24px, 4vw, 42px);
+  border-radius: 20px;
+  background: #102946;
+  color: #fff;
+}
+.club-profile-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #102946 0%, rgba(16, 41, 70, .95) 45%, rgba(16, 41, 70, .55) 100%), var(--club-campus) center / cover;
+}
+.club-profile-hero > img { background: #fff; object-fit: contain; padding: 8px; }
+.club-profile-hero h1 { color: #fff; }
+.club-profile-hero p { color: #d4e1ef; }
+.club-profile-hero .bg-blue-50 { background: rgba(255,255,255,.15); color: #fff; }
+.club-profile-members { display: grid; gap: 10px; }
+.club-profile-member { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e5eaf1; border-radius: 12px; background: #f8fafc; }
+.club-profile-avatar { width: 48px; height: 48px; flex: none; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: #dce8f6; color: #173b69; font-weight: 800; }
+.club-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.club-profile-member-info { min-width: 0; }
+.club-profile-member-info h3 { margin: 0; color: #172337; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.club-profile-member-info p { margin: 2px 0; color: #315c8a; font-size: 12px; font-weight: 600; }
+.club-profile-member-info span { color: #697b92; font-size: 11px; }
+.club-profile-empty { padding: 24px 0; text-align: center; color: #8292a7; font-size: 12px; }
+.club-profile-empty svg { margin: 0 auto 10px; }
+.club-profile-empty a { display: inline-block; margin-top: 12px; color: #245486; font-weight: 700; }
+.club-profile-error { margin-bottom: 12px; color: #b42318; font-size: 12px; }
+.club-profile-embedded { min-height: 0; padding-bottom: 0; background: transparent; }
+.club-profile-embedded > section { padding: 0; border: 0; background: transparent; }
+.club-profile-embedded > section > div, .club-profile-embedded > div { max-width: none; }
+.club-profile-embedded > div { padding-left: 0; padding-right: 0; }
+.dw-club-profile-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; color: #425a75; font-size: 14px; font-weight: 700; }
+.dw-club-profile-selector select { min-width: 200px; max-width: 100%; padding: 10px 36px 10px 12px; border: 1px solid #d9e3ef; border-radius: 10px; background: #fff; color: #173b69; }
+html[data-theme="dark"] .club-profile { background: #0b1627; color: #e7eef9; }
+html[data-theme="dark"] .club-profile > section { background: #101e31; border-color: #28394e; }
+html[data-theme="dark"] .club-profile > div > div > .bg-white, html[data-theme="dark"] .club-profile > div > div > div > .bg-white { background: #14243a; border-color: #2c4058; }
+html[data-theme="dark"] .club-profile h2, html[data-theme="dark"] .club-profile h3 { color: #eef4fc; }
+html[data-theme="dark"] .club-profile-member { background: #1b3049; border-color: #334960; }
+html[data-theme="dark"] .club-profile-member-info p, html[data-theme="dark"] .club-profile-empty a { color: #9dc5f1; }
+html[data-theme="dark"] .club-profile-member-info span { color: #b1c0d0; }
+html[data-theme="dark"] .club-profile-embedded, html[data-theme="dark"] .club-profile-embedded > section { background: transparent; }
+html[data-theme="dark"] .dw-club-profile-selector { color: #c3d1e1; }
+html[data-theme="dark"] .dw-club-profile-selector select { background: #14243a; border-color: #334960; color: #eef4fc; }

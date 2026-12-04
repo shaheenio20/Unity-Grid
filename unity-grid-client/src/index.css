@@ -223,8 +223,8 @@ html[data-theme="dark"] :is(.from-blue-50\/50, .from-teal-50\/50, .from-rose-50\
 html.dark :is(.from-blue-50\/50, .from-teal-50\/50, .from-rose-50\/50, .from-white) {
   --tw-gradient-from: #18283e var(--tw-gradient-from-position) !important;
 }
-html[data-theme="dark"] :is(.to-white, .via-rose-50\/20, .to-rose-100\/30, .via-emerald-50\/20, .to-emerald-100\/30),
-html.dark :is(.to-white, .via-rose-50\/20, .to-rose-100\/30, .via-emerald-50\/20, .to-emerald-100\/30) {
+html[data-theme="dark"] :is(.to-white, .to-rose-100\/30, .to-emerald-100\/30),
+html.dark :is(.to-white, .to-rose-100\/30, .to-emerald-100\/30) {
   --tw-gradient-to: #111e30 var(--tw-gradient-to-position) !important;
 }
 
@@ -240,82 +240,37 @@ html.dark :is(.swal2-title, .swal2-html-container) {
   color: #f1f5f9 !important;
 }
 
-/* ──────────────── ATMOSPHERIC BACKGROUND & MOTION ──────────────── */
-body {
-  background-color: #f8fafc;
-  background-image: radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
+/* Department workspace components use their own classes, so they need
+   explicit dark surfaces rather than the Tailwind utility colour mapping. */
+html[data-theme="dark"] .dw-shell { background: #0d1726; color: #e2e8f0; }
+html[data-theme="dark"] :is(.dw-card, .dw-stat, .dw-modal) { background: #142236; border-color: #30465f; }
+html[data-theme="dark"] :is(.dw-page-heading h1, .dw-card-head h2, .dw-event-info h4, .dw-stat > strong, .dw-club h2, .dw-member h2, .dw-modal-head h2, .dw-profile-ident strong, .dw-faculty-content h3) { color: #f1f5f9; }
+html[data-theme="dark"] :is(.dw-page-heading p, .dw-card-head p, .dw-event-info p, .dw-stat p, .dw-detail span, .dw-club p, .dw-member-bio, .dw-modal-head p, .dw-empty p, .dw-directory-results) { color: #b6c6d8; }
+html[data-theme="dark"] :is(.dw-detail strong, .dw-empty h3, .dw-form label, .dw-stat-top, .dw-status-label) { color: #d5e1ee; }
+html[data-theme="dark"] :is(.dw-form input, .dw-form select, .dw-form textarea, .dw-status-label select, .dw-outline, .dw-date, .dw-directory-search, .dw-pagination button) { background: #1b3048; color: #e5edf7; border-color: #425975; }
+html[data-theme="dark"] :is(.dw-form input:disabled, .dw-form textarea:disabled) { background: #17273b !important; color: #b7c8da !important; }
+html[data-theme="dark"] .dw-directory-search input { background: transparent !important; }
+html[data-theme="dark"] :is(.dw-event-row, .dw-profile-ident, .dw-member-contact, .dw-modal-head, .dw-modal .dw-form-actions) { border-color: #34465c; }
+html[data-theme="dark"] :is(.dw-empty-icon, .dw-club-icon, .dw-member-initial, .dw-stat-icon, .dw-card-icon, .dw-code-pill, .dw-count-pill, .dw-heading-count) { background: #263d59; color: #d1e3f7; }
+html[data-theme="dark"] .dw-quick-card { background: #1c334e; border-color: #38536f; }
+html[data-theme="dark"] :is(.dw-quick-card strong, .dw-quick-card p, .dw-quick-card button, .dw-date strong, .dw-date span) { color: #d1e3f7; }
+html[data-theme="dark"] :is(.dw-info, .dw-alert-success) { background: #183b45; color: #b9f0dc; }
+html[data-theme="dark"] .dw-alert-error { background: #4a252f; color: #fecaca; }
+html[data-theme="dark"] .dw-loading { color: #b6c6d8; }
+html[data-theme="dark"] .dw-forum-member { background: #0c1c31; border-color: #304a68; }
+html[data-theme="dark"] .dw-forum-member h2 { color: #f5f8fc; }
+html[data-theme="dark"] .dw-profile-hero h2 { color: #fff; }
 
-html[data-theme="dark"] body,
-html.dark body {
-  background-color: #070b14;
-  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-html[data-theme="dark"] .bg-\[\#f8fafc\],
-html.dark .bg-\[\#f8fafc\] {
-  background-color: #070b14 !important;
-  background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.bg-\[\#f8fafc\] {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Subtle architectural grid overlay for hero banners */
-.ug-hero-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 36px 36px;
-}
-
-/* Tactile card hover elevation */
-.ug-card-lift {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease;
-}
-.ug-card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.12);
-}
-html[data-theme="dark"] .ug-card-lift:hover,
-html.dark .ug-card-lift:hover {
-  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.55);
-}
-
-/* Animated shimmer overlay for live telemetry gauges */
-.ug-shimmer-bar {
-  position: relative;
-  overflow: hidden;
-}
-.ug-shimmer-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  animation: ugShimmer 2.6s ease-in-out infinite;
-}
-@keyframes ugShimmer {
-  0% { transform: translateX(-120%); }
-  100% { transform: translateX(260%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ug-card-lift:hover {
-    transform: none;
-  }
-  .ug-shimmer-bar::after,
-  .animate-float-slow,
-  .animate-float-slower,
-  .animate-fade-up,
-  .animate-pop-in {
-    animation: none !important;
-  }
-}
+/* Legacy light-only input containers and the placeholder page header. */
+html[data-theme="dark"] :is(.bg-\[\#e7f0ff\], .bg-\[\#edf2fe\], .bg-\[\#f4f6fd\]) { background-color: #1b3048; }
+html[data-theme="dark"] :is(.text-\[\#34445c\], .text-\[\#526dc2\]) { color: #c5d8ed; }
+html[data-theme="dark"] .from-\[\#f3f7ff\] { --tw-gradient-from: #18283e var(--tw-gradient-from-position); }
+html[data-theme="dark"] .to-\[\#f8f7ff\] { --tw-gradient-to: #111e30 var(--tw-gradient-to-position); }
+html[data-theme="dark"] .unity-navbar button[aria-expanded] { background: #1b3048; border-color: #425975; }
+html[data-theme="dark"] .unity-navbar button[aria-expanded] span { background: #d5e1ee; }
+html[data-theme="dark"] .unity-navbar a[aria-current="page"] { color: #ff9da5; }
+html[data-theme="dark"] :is(.dw-forum-logo-title h2, .dw-faculty-heading h2, .dw-faculty-section-title h2, .dw-profile-panel-heading h2) { color: #f1f5f9; }
+html[data-theme="dark"] :is(.dw-forum-logo-title p, .dw-faculty-heading p, .dw-faculty-section-title p, .dw-head-person-copy p, .dw-head-note) { color: #b6c6d8; }
+html[data-theme="dark"] :is(.dw-forum-logo-controls label, .dw-head-person-copy h3) { color: #d5e1ee; }
+html[data-theme="dark"] :is(.dw-faculty-photo, .dw-photo-preview img, .dw-forum-logo-preview) { border-color: #425975; }
+html[data-theme="dark"] :is(.dw-pagination, .dw-directory-empty) { color: #b6c6d8; }

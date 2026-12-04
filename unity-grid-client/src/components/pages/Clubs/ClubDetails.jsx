@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Users,
   Calendar,
@@ -17,18 +17,62 @@ import {
 import { authClient } from "../../../lib/authClient";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import Swal, { showAlert, showConfirmDelete } from "../../../lib/alerts";
+import campusImage from "../../../assets/metropolitan-university-campus.jpg";
+import "./ClubDetails.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-const ClubDetails = () => {
-  const { clubId } = useParams();
+// Accept the short titles and their commonly used full forms in the directory.
+const committeeRank = (designation = "") => {
+  const title = designation.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (/^v\s*p$|\bvice\s+president\b/.test(title)) return 0;
+  if (/^g\s*s$|\bgeneral\s+secret(?:ary|ory)\b/.test(title)) return 1;
+  if (/^o\s*s$|\borgani[sz](?:ing|ational)\s+secret(?:ary|ory)\b/.test(title)) return 2;
+  return -1;
+};
+
+const ClubDetails = ({ embeddedClubId }) => {
+  const { clubId: routeClubId } = useParams();
+  const clubId = embeddedClubId || routeClubId;
   const navigate = useNavigate();
-  const { session, isAdmin } = useCurrentUser();
+  const location = useLocation();
+  const fromDepartmentDashboard = location.state?.fromDepartmentDashboard === true;
+  const backPath = fromDepartmentDashboard ? "/dashboard/department" : "/departments";
+  const backState = fromDepartmentDashboard ? { dashboardTab: location.state?.dashboardTab === "club-profiles" ? "club-profiles" : "clubs" } : undefined;
+  const { session, user, isAdmin } = useCurrentUser();
 
   const [club, setClub] = useState(null);
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [forum, setForum] = useState(null);
+  const [forumError, setForumError] = useState("");
+  const [forumLoading, setForumLoading] = useState(false);
+  const [forumRetry, setForumRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    if (user?.role !== "Department") return () => { active = false; };
+    setForumLoading(true);
+    setForumError("");
+    const get = async (path) => {
+      const response = await fetch(`${API_BASE}/api/department-workspace${path}`, { credentials: "include" });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "Could not load forum information.");
+      return data;
+    };
+    Promise.all([get(""), get("/members")]).then(([workspace, directory]) => {
+      if (!active) return;
+      const ownClub = workspace.clubs.find((item) => item._id === clubId);
+      setForum(ownClub ? { clubId, userId: user._id, logo: ownClub.forumLogo || ownClub.logo, members: directory.members.filter((member) => member.type === "forum" && member.clubId?._id === clubId) } : null);
+      setForumError("");
+    }).catch(() => { if (active) setForumError("Forum information could not be loaded."); }).finally(() => { if (active) setForumLoading(false); });
+    return () => { active = false; };
+  }, [clubId, user?.role, user?._id, forumRetry]);
+  const ownForum = user?.role === "Department" && forum?.clubId === clubId && forum?.userId === user?._id ? forum : null;
+  const executiveMembers = (ownForum?.members || [])
+    .filter((member) => member.committeeRole ? ["VP", "GS", "OS"].includes(member.committeeRole) : committeeRank(member.designation) !== -1)
+    .sort((a, b) => (["VP", "GS", "OS"].indexOf(a.committeeRole) < 0 ? committeeRank(a.designation) : ["VP", "GS", "OS"].indexOf(a.committeeRole)) - (["VP", "GS", "OS"].indexOf(b.committeeRole) < 0 ? committeeRank(b.designation) : ["VP", "GS", "OS"].indexOf(b.committeeRole)));
 
   // Edit Club Modal
   const [showEditModal, setShowEditModal] = useState(false);
@@ -155,10 +199,11 @@ const ClubDetails = () => {
         <div className="max-w-md w-full bg-white rounded-2xl border border-red-200 p-8 text-center shadow-sm">
           <p className="text-sm font-semibold text-red-600">{error || "Club not found."}</p>
           <Link
-            to="/departments"
+            to={backPath}
+            state={backState}
             className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#173b69] px-4 py-2 text-xs font-bold text-white hover:bg-[#122e53]"
           >
-            <ArrowLeft size={14} /> Back to Departments
+            <ArrowLeft size={14} /> {fromDepartmentDashboard ? "Back to Clubs & Societies" : "Back to Departments"}
           </Link>
         </div>
       </main>
@@ -166,17 +211,18 @@ const ClubDetails = () => {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f7fb] pb-16">
+    <main className={`club-profile min-h-screen bg-[#f5f7fb] pb-16${embeddedClubId ? " club-profile-embedded" : ""}`}>
       {/* Club Header Banner */}
       <section className="border-b border-[#e5e9f2] bg-white py-10 px-6">
         <div className="mx-auto max-w-[1140px]">
-          <div className="flex items-center justify-between mb-6">
-            <Link
-              to="/departments"
+          <div className={`flex items-center justify-between${embeddedClubId ? "" : " mb-6"}`}>
+            {!embeddedClubId && <Link
+              to={backPath}
+              state={backState}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#56657a] hover:text-[#173b69] transition"
             >
-              <ArrowLeft size={14} /> Back to Departments
-            </Link>
+              <ArrowLeft size={14} /> {fromDepartmentDashboard ? "Back to Clubs & Societies" : "Back to Departments"}
+            </Link>}
 
             {/* Club CRUD Actions (Admin Only) */}
             {isAdmin && (
@@ -200,10 +246,10 @@ const ClubDetails = () => {
             )}
           </div>
 
-          <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-            {club.logo ? (
+          <div className="club-profile-hero flex flex-col md:flex-row items-start md:items-center gap-6" style={{ "--club-campus": `url(${campusImage})` }}>
+            {(ownForum?.logo || club.logo) ? (
               <img
-                src={club.logo}
+                src={ownForum?.logo || club.logo}
                 alt={club.name}
                 className="size-20 md:size-24 rounded-2xl object-cover border border-gray-100 shadow-sm"
               />
@@ -328,7 +374,12 @@ const ClubDetails = () => {
               Executive Committee
             </h2>
 
-            {club.committee && club.committee.length > 0 ? (
+            {user?.role === "Department" && forumLoading ? <p role="status">Loading forum committee…</p> : user?.role === "Department" && forumError ? <div className="club-profile-error" role="alert">{forumError} <button type="button" onClick={() => setForumRetry((value) => value + 1)}>Try again</button></div> : ownForum ? (
+              executiveMembers.length ? <div className="club-profile-members">{executiveMembers.map((member) => <article className="club-profile-member" key={member._id}>
+                <div className="club-profile-avatar">{member.photo ? <img src={member.photo} alt={`Portrait of ${member.name}`} loading="lazy" /> : <span>{member.name?.charAt(0)}</span>}</div>
+                <div className="club-profile-member-info"><h3>{member.name}</h3><p>{member.designation}</p>{member.batch && <span>{member.batch}</span>}{member.committeeYear && <span> · {member.committeeYear}{member.committeeEndYear && member.committeeEndYear !== member.committeeYear ? `–${member.committeeEndYear}` : ""}</span>}</div>
+              </article>)}</div> : <div className="club-profile-empty"><Users size={26}/><p>No VP, GS or OS profiles have been added for this club yet.</p><Link to="/dashboard/department" state={{ dashboardTab: "forum" }}>Manage forum members in the dashboard →</Link></div>
+            ) : club.committee && club.committee.length > 0 ? (
               <div className="space-y-4">
                 {club.committee.map((member, idx) => (
                   <div

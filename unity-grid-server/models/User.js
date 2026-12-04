@@ -17,6 +17,10 @@ const userSchema = new mongoose.Schema(
       required: false,
     },
     studentId: { type: String },
+    accountType: { type: String, enum: ["Student", "Faculty"] },
+    designation: { type: String, trim: true, maxlength: 120 },
+    forumRole: { type: String, trim: true, maxlength: 120 },
+    profileCompleted: { type: Boolean, default: false },
     bloodGroup: {
       type: String,
       enum: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],

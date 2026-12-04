@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 import {
@@ -8,18 +8,23 @@ import {
   Mail,
   ShieldCheck,
   UserRound,
-  GraduationCap,
-  Users,
   Sparkles,
 } from "lucide-react";
 import { authClient } from "../../../lib/authClient";
 import Swal, { showAlert } from "../../../lib/alerts";
+import ProfileFields from "./ProfileFields";
+import { emptyDetails, saveProfile } from "./profileApi";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Register = () => {
   const navigate = useNavigate();
 
   // Role: "Student" | "Member" | "Admin"
-  const [role, setRole] = useState("Student");
+  const [details, setDetails] = useState(emptyDetails);
+  const role = details.accountType;
+  const [googleAvailable, setGoogleAvailable] = useState(false);
+  useEffect(() => { fetch(`${API_BASE}/api/auth-options`).then((r) => r.json()).then((data) => setGoogleAvailable(data.google)).catch(() => {}); }, []);
+  const googleSignIn = async () => { sessionStorage.setItem("unitygrid-account-type", role); const result = await authClient.signIn.social({ provider: "google", callbackURL: `${window.location.origin}/complete-profile` }); if (result?.error) setError(result.error.message || "Google sign-in failed."); };
 
   // Standard Account Fields (Same across Student, Member, Admin)
   const [name, setName] = useState("");
@@ -56,6 +61,8 @@ const Register = () => {
         return;
       }
 
+      try { await saveProfile(details); } catch (profileError) { sessionStorage.setItem("unitygrid-account-type", role); setError(profileError.message); navigate("/complete-profile", { replace: true }); return; }
+
       await Swal.fire({
         icon: "success",
         title: "Account Created!",
@@ -75,7 +82,7 @@ const Register = () => {
         navigate("/departments", { replace: true });
       } else {
         // Students and members are taken to Blood Network where they can register as donor via Campus Donation form if desired
-        navigate("/blood", { replace: true });
+        navigate(`/dashboard/${role.toLowerCase()}`, { replace: true });
       }
     } catch (requestError) {
       const msg =
@@ -151,73 +158,9 @@ const Register = () => {
                 Join UnityGrid
               </h2>
               <p className="text-slate-500 mt-1 text-xs">
-                New accounts are registered as students. Department accounts are created by an administrator.
+                Choose Student or Faculty and complete your profile. Department accounts are created by an administrator.
                 {" "}<Link to="/login" className="font-bold text-blue-700 hover:underline">Department login</Link>
               </p>
-            </div>
-
-            {/* ──────────────── ROLE SELECTOR (3 OPTIONS) ──────────────── */}
-            <div className="mb-5">
-              <label className="block text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
-                I am registering as:
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {/* 1. Student */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRole("Student");
-                    clearError();
-                  }}
-                  className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition ${
-                    role === "Student"
-                      ? "border-[#173b69] bg-blue-50/70 text-[#173b69] ring-2 ring-[#173b69]/10 font-bold"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <GraduationCap size={20} className={role === "Student" ? "text-[#173b69]" : "text-slate-400"} />
-                  <span className="text-xs font-bold mt-1">Student</span>
-                  <span className="text-[9px] text-slate-400 mt-0.5">Campus Donor</span>
-                </button>
-
-                {/* 2. Member */}
-                <button
-                  disabled
-                  type="button"
-                  onClick={() => {
-                    setRole("Member");
-                    clearError();
-                  }}
-                  className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition ${
-                    role === "Member"
-                      ? "border-purple-600 bg-purple-50/70 text-purple-800 ring-2 ring-purple-600/10 font-bold"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <Users size={20} className={role === "Member" ? "text-purple-700" : "text-slate-400"} />
-                  <span className="text-xs font-bold mt-1">Member</span>
-                  <span className="text-[9px] text-slate-400 mt-0.5">Club Lead</span>
-                </button>
-
-                {/* 3. Admin */}
-                <button
-                  disabled
-                  type="button"
-                  onClick={() => {
-                    setRole("Admin");
-                    clearError();
-                  }}
-                  className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition ${
-                    role === "Admin"
-                      ? "border-red-600 bg-red-50/70 text-red-800 ring-2 ring-red-600/10 font-bold"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                  }`}
-                >
-                  <ShieldCheck size={20} className={role === "Admin" ? "text-red-700" : "text-slate-400"} />
-                  <span className="text-xs font-bold mt-1">Admin</span>
-                  <span className="text-[9px] text-slate-400 mt-0.5">Supervisor</span>
-                </button>
-              </div>
             </div>
 
             {error && (
@@ -230,6 +173,7 @@ const Register = () => {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
+              <ProfileFields details={details} setDetails={setDetails} />
               {/* Full Name */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="register-name">
@@ -350,6 +294,8 @@ const Register = () => {
             </form>
 
             <div className="divider my-4 text-[10px] text-slate-400">OR</div>
+            <button type="button" onClick={googleSignIn} disabled={!googleAvailable} className="btn w-full bg-base-100 text-base-content border-base-300" title={!googleAvailable ? "Google sign-in is not configured" : undefined}><FcGoogle size={20}/> Continue with Google</button>
+            {!googleAvailable && <p className="mt-2 text-center text-xs text-base-content/60">Google sign-in is not configured yet.</p>}
 
             <p className="text-center text-xs text-slate-500">
               Already have an account?{" "}
