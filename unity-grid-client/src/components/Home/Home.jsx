@@ -340,13 +340,20 @@ function Home() {
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Hackathons & Fests</p>
             </div>
 
-            <div className="rounded-2xl bg-red-50/90 dark:bg-red-500/10 border border-red-200/80 dark:border-red-500/20 p-4 shadow-2xs">
-              <p className="text-[10px] font-black uppercase tracking-wider text-red-600 dark:text-red-300 flex items-center gap-1">
-                <AlertTriangle size={12} /> Active Blood Needs
-              </p>
-              <p className="text-2xl font-black text-red-700 dark:text-white mt-1">{activeRequestsCount}</p>
-              <p className="text-[10px] text-red-600/80 dark:text-red-300/80 mt-0.5">Updated in real-time</p>
-            </div>
+            <Link
+              to="/blood"
+              className="group ug-card-lift rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-blue-300 dark:hover:border-blue-500/40 p-4 shadow-2xs block"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-300 flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-red-500 animate-ping" />
+                  <span>Active Blood Needs</span>
+                </p>
+                <ArrowRight size={13} className="text-slate-400 group-hover:text-[#173b69] dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition" />
+              </div>
+              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{activeRequestsCount}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Live urgent cases · Tap to view</p>
+            </Link>
           </div>
         </div>
       </section>
@@ -533,10 +540,10 @@ function Home() {
 
           <Link
             to="/blood"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl px-3.5 py-2 transition shrink-0 self-start sm:self-auto"
+            className="group inline-flex items-center gap-2 text-xs font-bold text-[#173b69] dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-[#173b69] hover:text-white dark:hover:bg-blue-600 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 shadow-2xs transition shrink-0 self-start sm:self-auto"
           >
             <span>View All Requests & Donors</span>
-            <ArrowRight size={14} />
+            <ArrowRight size={14} className="group-hover:translate-x-0.5 transition" />
           </Link>
         </div>
 
@@ -553,8 +560,8 @@ function Home() {
               <div
                 key={req._id}
                 className={`ug-card-lift rounded-2xl border bg-white p-5 shadow-xs flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
-                    ? "border-red-300 ring-2 ring-red-500/10"
-                    : "border-slate-200"
+                  ? "border-red-300 ring-2 ring-red-500/10"
+                  : "border-slate-200"
                   }`}
               >
                 <div>
@@ -564,10 +571,10 @@ function Home() {
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${req.status === "Fulfilled"
-                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                          : req.urgency === "Critical"
-                            ? "bg-red-100 text-red-800 border border-red-300 animate-pulse"
-                            : "bg-amber-100 text-amber-800 border border-amber-200"
+                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                        : req.urgency === "Critical"
+                          ? "bg-red-100 text-red-800 border border-red-300 animate-pulse"
+                          : "bg-amber-100 text-amber-800 border border-amber-200"
                         }`}
                     >
                       {req.status === "Fulfilled" ? "Fulfilled" : req.urgency}
@@ -662,8 +669,8 @@ function Home() {
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${ev.status === "Upcoming"
-                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                          : "bg-slate-100 text-slate-600 border border-slate-200"
+                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                        : "bg-slate-100 text-slate-600 border border-slate-200"
                         }`}
                     >
                       {ev.status || "Upcoming"}
