@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import unityGridLogo from '../../../assets/unity-grid.png'
 import {
   Droplet,
   ShieldCheck,
@@ -31,9 +32,11 @@ function Footer() {
           {/* Column 1: Brand & Live Status */}
           <div className="lg:col-span-4 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5 group">
-              <span className="grid size-9 place-items-center rounded-xl bg-[#173b69] text-base font-extrabold text-white shadow-xs group-hover:scale-105 transition">
-                U<span className="-ml-1 text-[#ff7474]">+</span>
-              </span>
+              <img
+                src={unityGridLogo}
+                alt="UnityGrid Logo"
+                className="size-10 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-xs group-hover:scale-105 transition"
+              />
               <div>
                 <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white block leading-none">
                   UnityGrid

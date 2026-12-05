@@ -62,7 +62,7 @@ const EXAMPLE_MESSAGES = [
 
 export default function CrisisHub({ initialTab = "sos" }) {
   const navigate = useNavigate();
-  const { user, session, isAdmin, isMember } = useCurrentUser();
+  const { user, isAdmin, isMember } = useCurrentUser();
   const [searchParams] = useSearchParams();
 
   // Active Tab: "sos" | "parser" | "ledger"
@@ -176,6 +176,28 @@ export default function CrisisHub({ initialTab = "sos" }) {
 
   useEffect(() => {
     loadData();
+  }, []);
+
+  // Close card dropdowns on outside click or Escape
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (!e.target.closest("[data-card-dropdown]")) {
+        setOpenMenuId(null);
+        setOpenShareId(null);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        setOpenMenuId(null);
+        setOpenShareId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
   }, []);
 
   // Update URL search param on tab change
@@ -887,12 +909,13 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           )}
 
                           {(isAdmin || isMember) && (
-                            <div className="relative">
+                            <div className="relative" data-card-dropdown>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setOpenMenuId(openMenuId === t._id ? null : t._id)
-                                }
+                                onClick={() => {
+                                  setOpenShareId(null);
+                                  setOpenMenuId(openMenuId === t._id ? null : t._id);
+                                }}
                                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                                 title="Ticket management actions"
                               >
@@ -900,7 +923,20 @@ export default function CrisisHub({ initialTab = "sos" }) {
                               </button>
 
                               {openMenuId === t._id && (
-                                <div className="animate-pop-in absolute right-0 top-8 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                <div className="animate-pop-in absolute right-0 top-8 z-30 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  <div className="flex items-center justify-between px-3 py-1 border-b border-slate-100 dark:border-slate-800 mb-1">
+                                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                      Actions
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setOpenMenuId(null)}
+                                      className="p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                                      title="Close menu"
+                                    >
+                                      <X size={13} />
+                                    </button>
+                                  </div>
                                   {t.status === "Open" && (
                                     <button
                                       type="button"
@@ -1045,12 +1081,13 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           <span className="truncate">Live SOS Chat</span>
                         </button>
 
-                        <div className="relative shrink-0">
+                        <div className="relative shrink-0" data-card-dropdown>
                           <button
                             type="button"
-                            onClick={() =>
-                              setOpenShareId(openShareId === t._id ? null : t._id)
-                            }
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              setOpenShareId(openShareId === t._id ? null : t._id);
+                            }}
                             className="size-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition"
                             title="Share or copy SOS alert"
                           >
@@ -1058,7 +1095,20 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           </button>
 
                           {openShareId === t._id && (
-                            <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                            <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                              <div className="flex items-center justify-between px-3 py-1 border-b border-slate-100 dark:border-slate-800 mb-1">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                  Share SOS
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenShareId(null)}
+                                  className="p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                                  title="Close share menu"
+                                >
+                                  <X size={13} />
+                                </button>
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => {
