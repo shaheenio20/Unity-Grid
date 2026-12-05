@@ -19,7 +19,7 @@ const donationSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ["bKash", "Nagad", "Rocket", "Bank"],
+      enum: ["bKash", "Nagad", "Rocket", "Bank", "Remittance", "Wise / Taptap Send", "SWIFT Bank"],
       default: "bKash",
     },
     transactionId: {

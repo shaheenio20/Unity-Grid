@@ -77,7 +77,7 @@ router.post("/donations", async (req, res) => {
       donorName: donorName ? donorName.trim() : "Anonymous Supporter",
       donorPhone: donorPhone ? donorPhone.trim() : "",
       amount: Number(amount),
-      paymentMethod: ["bKash", "Nagad", "Rocket", "Bank"].includes(paymentMethod)
+      paymentMethod: ["bKash", "Nagad", "Rocket", "Bank", "Remittance", "Wise / Taptap Send", "SWIFT Bank"].includes(paymentMethod)
         ? paymentMethod
         : "bKash",
       transactionId: transactionId.trim().toUpperCase(),

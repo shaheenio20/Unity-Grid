@@ -105,6 +105,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
 
   // Modals State
   const [showDonateModal, setShowDonateModal] = useState(false);
+  const [donateRegion, setDonateRegion] = useState("local");
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showReceiptPreview, setShowReceiptPreview] = useState(null);
   const [showFieldNoteModal, setShowFieldNoteModal] = useState(null);
@@ -1655,42 +1656,114 @@ export default function CrisisHub({ initialTab = "sos" }) {
             </div>
 
             <form onSubmit={handleSaveDonation} className="p-6 space-y-4">
-              {/* Payment Details Card */}
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
-                <p className="font-bold text-slate-700">Official Campus Emergency Accounts:</p>
-                <div className="space-y-1.5 text-[11px] text-slate-600 font-mono">
-                  <div className="flex items-center justify-between gap-2">
-                    <p>• bKash (Merchant): <strong className="text-slate-900">01792345238</strong></p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText("01792345238");
-                        showToast.success("bKash number copied!");
-                      }}
-                      className="text-[10px] font-sans font-bold text-[#173b69] hover:underline"
-                    >
-                      Copy
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <p>• Nagad (Personal): <strong className="text-slate-900">01823673870</strong></p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText("01823673870");
-                        showToast.success("Nagad number copied!");
-                      }}
-                      className="text-[10px] font-sans font-bold text-[#173b69] hover:underline"
-                    >
-                      Copy
-                    </button>
-                  </div>
-                  <p>• Bank: <strong className="text-slate-900">EBL 1022003344 (Metropolitan Fund)</strong></p>
-                </div>
-                <p className="text-[10px] text-slate-400 italic">
-                  Send your contribution via your mobile app, then submit the TrxID below to update the public ledger.
-                </p>
+              {/* Local vs International Switcher */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDonateRegion("local");
+                    setDonationForm((prev) => ({ ...prev, paymentMethod: "bKash" }));
+                  }}
+                  className={`py-2 rounded-lg transition ${
+                    donateRegion === "local"
+                      ? "bg-white dark:bg-[#173b69] text-slate-900 dark:text-white shadow-2xs"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  🇧🇩 Bangladesh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDonateRegion("abroad");
+                    setDonationForm((prev) => ({ ...prev, paymentMethod: "Wise / Taptap Send" }));
+                  }}
+                  className={`py-2 rounded-lg transition ${
+                    donateRegion === "abroad"
+                      ? "bg-white dark:bg-[#173b69] text-slate-900 dark:text-white shadow-2xs"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  🌍 From Abroad
+                </button>
               </div>
+
+              {/* Payment Details Card */}
+              {donateRegion === "local" ? (
+                <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3.5 space-y-2 text-xs">
+                  <p className="font-bold text-slate-700 dark:text-slate-200">Official Campus Emergency Accounts:</p>
+                  <div className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-mono">
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• bKash (Merchant): <strong className="text-slate-900 dark:text-white">01792345238</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("01792345238");
+                          showToast.success("bKash number copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• Nagad (Personal): <strong className="text-slate-900 dark:text-white">01823673870</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("01823673870");
+                          showToast.success("Nagad number copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                    <p>• Bank: <strong className="text-slate-900 dark:text-white">EBL 1022003344 (Metropolitan Fund)</strong></p>
+                  </div>
+                  <p className="text-[10px] text-slate-400 italic">
+                    Send your contribution via your mobile app, then submit the TrxID below for admin verification.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 p-3.5 space-y-2 text-xs">
+                  <p className="font-bold text-[#173b69] dark:text-blue-300">
+                    International Remittance &amp; SWIFT Transfer:
+                  </p>
+                  <div className="space-y-1.5 text-[11px] text-slate-700 dark:text-slate-300 font-mono">
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• Taptap Send / Wise → bKash: <strong className="text-slate-900 dark:text-white">+8801792345238</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("+8801792345238");
+                          showToast.success("International bKash number copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                    <p>• Bank: <strong className="text-slate-900 dark:text-white">Eastern Bank PLC (Sylhet)</strong></p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• A/C: <strong className="text-slate-900 dark:text-white">1022003344</strong> · SWIFT: <strong className="text-slate-900 dark:text-white">EBLDBDDH</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("EBLDBDDH");
+                          showToast.success("SWIFT code copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy SWIFT
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 italic">
+                    Send via Wise, Taptap Send, Remitly, or SWIFT, then enter the Reference / Transfer ID &amp; BDT equivalent below.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Your Name (or Anonymous)</label>
@@ -1728,6 +1801,9 @@ export default function CrisisHub({ initialTab = "sos" }) {
                     <option value="Nagad">Nagad</option>
                     <option value="Rocket">Rocket</option>
                     <option value="Bank">Bank Transfer</option>
+                    <option value="Wise / Taptap Send">Wise / Taptap Send</option>
+                    <option value="Remittance">Remitly / Western Union</option>
+                    <option value="SWIFT Bank">SWIFT International Bank</option>
                   </select>
                 </div>
               </div>
