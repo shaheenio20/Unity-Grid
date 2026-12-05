@@ -94,8 +94,8 @@ html.dark :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-base-1
   background-color: #142236;
 }
 
-html[data-theme="dark"] :is(.bg-slate-50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]),
-html.dark :is(.bg-slate-50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]) {
+html[data-theme="dark"] :is(.bg-slate-50, .bg-slate-50\/50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]),
+html.dark :is(.bg-slate-50, .bg-slate-50\/50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]) {
   background-color: #0d1726;
 }
 
@@ -140,7 +140,7 @@ html.dark :is(.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500, 
 
 html[data-theme="dark"] :is(.text-slate-400, .text-gray-400),
 html.dark :is(.text-slate-400, .text-gray-400) {
-  color: #64748b;
+  color: #94a3b8;
 }
 
 /* Borders */
@@ -219,8 +219,8 @@ html.dark :is(.text-teal-600, .text-teal-700, .text-teal-800, .text-teal-900) {
 }
 
 /* Card Gradients Graceful Fallback in Dark Mode */
-html[data-theme="dark"] :is(.from-blue-50\/50, .from-teal-50\/50, .from-rose-50\/50, .from-white),
-html.dark :is(.from-blue-50\/50, .from-teal-50\/50, .from-rose-50\/50, .from-white) {
+html[data-theme="dark"] :is(.from-blue-50\/50, .from-teal-50\/50, .from-rose-50\/50, .from-emerald-50, .from-white),
+html.dark :is(.from-blue-50\/50, .from-teal-50\/50, .from-rose-50\/50, .from-emerald-50, .from-white) {
   --tw-gradient-from: #18283e var(--tw-gradient-from-position) !important;
 }
 html[data-theme="dark"] :is(.to-white, .to-rose-100\/30, .to-emerald-100\/30),

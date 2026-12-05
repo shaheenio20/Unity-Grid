@@ -1033,7 +1033,7 @@ export default function MessagesPage() {
 
         {/* ──────── RIGHT MAIN PANEL: LIVE CHAT & DISPATCH ACTIONS ──────── */}
         <section
-          className={`flex-1 min-w-0 w-full flex flex-col bg-slate-50/50 overflow-hidden ${
+          className={`flex-1 min-w-0 w-full flex flex-col bg-slate-50/50 dark:bg-[#0b131f] overflow-hidden ${
             mobileShowChat ? "flex" : "hidden md:flex"
           }`}
         >
@@ -1172,13 +1172,13 @@ export default function MessagesPage() {
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.hospital && (
-                            <span className="font-bold text-slate-800 dark:text-slate-200 text-xs truncate max-w-[200px] sm:max-w-none">
+                            <span className="font-bold text-slate-800 dark:text-slate-100 text-xs truncate max-w-[200px] sm:max-w-none">
                               🏥 {selectedConversation.emergencyMeta.hospital}
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.unitsNeeded && (
-                            <span className="text-slate-600 dark:text-slate-400 font-semibold text-xs shrink-0">
-                              ({selectedConversation.emergencyMeta.unitsNeeded} Bag{selectedConversation.emergencyMeta.unitsNeeded > 1 ? "s" : ""})
+                            <span className="bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-red-200 dark:border-red-900/50 px-2 py-0.5 rounded-md font-bold text-xs shrink-0">
+                              {selectedConversation.emergencyMeta.unitsNeeded} Bag{selectedConversation.emergencyMeta.unitsNeeded > 1 ? "s" : ""}
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.contactNumber && (
@@ -1212,7 +1212,7 @@ export default function MessagesPage() {
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.needs && (
-                            <span className="text-blue-800 dark:text-slate-200 font-medium text-xs truncate max-w-full">
+                            <span className="bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-blue-200 dark:border-blue-900/50 px-2 py-0.5 rounded-md font-medium text-xs truncate max-w-full">
                               📦 {selectedConversation.emergencyMeta.needs}
                             </span>
                           )}
@@ -1560,16 +1560,16 @@ export default function MessagesPage() {
                           className={`flex flex-col ${isMe ? "items-end" : "items-start"
                             }`}
                         >
-                          <div className="flex items-center gap-1.5 mb-1 px-1 text-[10px] text-slate-400">
-                            <span className="font-bold text-slate-700">
+                          <div className="flex items-center gap-1.5 mb-1 px-1 text-[10px]">
+                            <span className="font-bold text-slate-700 dark:text-slate-100">
                               {isMe ? "You" : msg.senderName}
                             </span>
-                            <span>·</span>
-                            <span className="uppercase text-[9px] font-black px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
+                            <span className="text-slate-400">·</span>
+                            <span className="uppercase text-[9px] font-black px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200">
                               {msg.senderRole}
                             </span>
-                            <span>·</span>
-                            <span>
+                            <span className="text-slate-400">·</span>
+                            <span className="font-semibold text-slate-600 dark:text-slate-200">
                               {new Date(msg.createdAt).toLocaleTimeString([], {
                                 hour: "2-digit",
                                 minute: "2-digit",

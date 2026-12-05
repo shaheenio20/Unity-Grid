@@ -15,11 +15,11 @@ const donationSchema = new mongoose.Schema(
     amount: {
       type: Number,
       required: true,
-      min: 50,
+      min: 10,
     },
     paymentMethod: {
       type: String,
-      enum: ["bKash", "Nagad", "Rocket", "Bank"],
+      enum: ["bKash", "Nagad", "Rocket", "Bank", "Remittance", "Wise / Taptap Send", "SWIFT Bank"],
       default: "bKash",
     },
     transactionId: {
@@ -35,7 +35,7 @@ const donationSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["Pending", "Verified", "Rejected"],
-      default: "Verified",
+      default: "Pending",
     },
     verifiedBy: {
       type: mongoose.Schema.Types.Mixed,

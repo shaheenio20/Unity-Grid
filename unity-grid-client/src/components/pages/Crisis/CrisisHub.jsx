@@ -62,7 +62,7 @@ const EXAMPLE_MESSAGES = [
 
 export default function CrisisHub({ initialTab = "sos" }) {
   const navigate = useNavigate();
-  const { user, session, isAdmin, isMember } = useCurrentUser();
+  const { user, isAdmin, isMember } = useCurrentUser();
   const [searchParams] = useSearchParams();
 
   // Active Tab: "sos" | "parser" | "ledger"
@@ -105,6 +105,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
 
   // Modals State
   const [showDonateModal, setShowDonateModal] = useState(false);
+  const [donateRegion, setDonateRegion] = useState("local");
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [showReceiptPreview, setShowReceiptPreview] = useState(null);
   const [showFieldNoteModal, setShowFieldNoteModal] = useState(null);
@@ -176,6 +177,28 @@ export default function CrisisHub({ initialTab = "sos" }) {
 
   useEffect(() => {
     loadData();
+  }, []);
+
+  // Close card dropdowns on outside click or Escape
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (!e.target.closest("[data-card-dropdown]")) {
+        setOpenMenuId(null);
+        setOpenShareId(null);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        setOpenMenuId(null);
+        setOpenShareId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
   }, []);
 
   // Update URL search param on tab change
@@ -465,8 +488,8 @@ export default function CrisisHub({ initialTab = "sos" }) {
           transactionId: "",
         });
         showAlert.success(
-          "Thank you for your support!",
-          `Your contribution of ৳${data.donation?.amount} has been added to the public relief ledger.`
+          "Submitted for Verification!",
+          `Your contribution of ৳${data.donation?.amount} (TrxID: ${data.donation?.transactionId}) is pending admin verification.`
         );
         loadData();
       } else {
@@ -474,6 +497,26 @@ export default function CrisisHub({ initialTab = "sos" }) {
       }
     } catch {
       showAlert.error("Network Error", "Could not submit donation record.");
+    }
+  };
+
+  const handleVerifyDonation = async (donationId, newStatus) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/ledger/donations/${donationId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast.success(`Donation marked as ${newStatus}.`);
+        loadData();
+      } else {
+        showAlert.error("Update Failed", data.message || "Could not update donation status.");
+      }
+    } catch {
+      showAlert.error("Network Error", "Failed to update donation status.");
     }
   };
 
@@ -887,12 +930,13 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           )}
 
                           {(isAdmin || isMember) && (
-                            <div className="relative">
+                            <div className="relative" data-card-dropdown>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setOpenMenuId(openMenuId === t._id ? null : t._id)
-                                }
+                                onClick={() => {
+                                  setOpenShareId(null);
+                                  setOpenMenuId(openMenuId === t._id ? null : t._id);
+                                }}
                                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                                 title="Ticket management actions"
                               >
@@ -900,7 +944,20 @@ export default function CrisisHub({ initialTab = "sos" }) {
                               </button>
 
                               {openMenuId === t._id && (
-                                <div className="animate-pop-in absolute right-0 top-8 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                <div className="animate-pop-in absolute right-0 top-8 z-30 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  <div className="flex items-center justify-between px-3 py-1 border-b border-slate-100 dark:border-slate-800 mb-1">
+                                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                      Actions
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setOpenMenuId(null)}
+                                      className="p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                                      title="Close menu"
+                                    >
+                                      <X size={13} />
+                                    </button>
+                                  </div>
                                   {t.status === "Open" && (
                                     <button
                                       type="button"
@@ -1045,12 +1102,13 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           <span className="truncate">Live SOS Chat</span>
                         </button>
 
-                        <div className="relative shrink-0">
+                        <div className="relative shrink-0" data-card-dropdown>
                           <button
                             type="button"
-                            onClick={() =>
-                              setOpenShareId(openShareId === t._id ? null : t._id)
-                            }
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              setOpenShareId(openShareId === t._id ? null : t._id);
+                            }}
                             className="size-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition"
                             title="Share or copy SOS alert"
                           >
@@ -1058,7 +1116,20 @@ export default function CrisisHub({ initialTab = "sos" }) {
                           </button>
 
                           {openShareId === t._id && (
-                            <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                            <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                              <div className="flex items-center justify-between px-3 py-1 border-b border-slate-100 dark:border-slate-800 mb-1">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                  Share SOS
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenShareId(null)}
+                                  className="p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                                  title="Close share menu"
+                                >
+                                  <X size={13} />
+                                </button>
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1304,8 +1375,8 @@ export default function CrisisHub({ initialTab = "sos" }) {
         {activeTab === "ledger" && (
           <div className="space-y-6">
             {/* Top Balance Sheet Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="ug-stagger grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="ug-card-lift rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-1">
                   <CheckCircle2 size={13} /> Total Relief Donations
                 </span>
@@ -1317,7 +1388,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="ug-card-lift rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
                 <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 flex items-center gap-1">
                   <Receipt size={13} /> Total Relief Expenditures
                 </span>
@@ -1329,14 +1400,14 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-xs">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+              <div className="ug-card-lift rounded-3xl border border-emerald-200 dark:border-emerald-800/50 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/50 dark:to-slate-900 p-5 shadow-xs">
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
                   <DollarSign size={13} /> Available Relief Fund Balance
                 </span>
-                <p className="text-2xl font-black text-emerald-900 mt-1">
+                <p className="text-2xl font-black text-emerald-900 dark:text-emerald-300 mt-1">
                   ৳{ledgerSummary.balance.toLocaleString()}
                 </p>
-                <p className="text-xs text-emerald-700/80 mt-0.5">
+                <p className="text-xs text-emerald-700/80 dark:text-emerald-400/90 mt-0.5">
                   100% Transparent Student-Led Accounting
                 </p>
               </div>
@@ -1519,9 +1590,40 @@ export default function CrisisHub({ initialTab = "sos" }) {
                               {new Date(d.createdAt).toLocaleDateString()}
                             </td>
                             <td className="px-4 py-3">
-                              <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 w-max">
-                                <CheckCircle2 size={10} /> Verified
-                              </span>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                {d.status === "Verified" ? (
+                                  <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 w-max">
+                                    <CheckCircle2 size={10} /> Verified
+                                  </span>
+                                ) : d.status === "Rejected" ? (
+                                  <span className="rounded-full bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/50 px-2 py-0.5 text-[10px] font-bold w-max">
+                                    Rejected
+                                  </span>
+                                ) : (
+                                  <span className="rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 w-max">
+                                    <Clock size={10} /> Pending
+                                  </span>
+                                )}
+
+                                {(isAdmin || isMember) && d.status === "Pending" && (
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleVerifyDonation(d._id, "Verified")}
+                                      className="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition"
+                                    >
+                                      Verify
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleVerifyDonation(d._id, "Rejected")}
+                                      className="px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition"
+                                    >
+                                      Reject
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))
@@ -1554,18 +1656,114 @@ export default function CrisisHub({ initialTab = "sos" }) {
             </div>
 
             <form onSubmit={handleSaveDonation} className="p-6 space-y-4">
-              {/* Payment Details Card */}
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
-                <p className="font-bold text-slate-700">Official Campus Emergency Accounts:</p>
-                <div className="space-y-1 text-[11px] text-slate-600 font-mono">
-                  <p>• bKash (Merchant): <strong className="text-slate-900">01792345238</strong></p>
-                  <p>• Nagad (Personal): <strong className="text-slate-900">01823673870</strong></p>
-                  <p>• Bank: <strong className="text-slate-900">EBL 1022003344 (Metropolitan Fund)</strong></p>
-                </div>
-                <p className="text-[10px] text-slate-400 italic">
-                  Send your contribution via your mobile app, then submit the TrxID below to update the public ledger.
-                </p>
+              {/* Local vs International Switcher */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDonateRegion("local");
+                    setDonationForm((prev) => ({ ...prev, paymentMethod: "bKash" }));
+                  }}
+                  className={`py-2 rounded-lg transition ${
+                    donateRegion === "local"
+                      ? "bg-white dark:bg-[#173b69] text-slate-900 dark:text-white shadow-2xs"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  🇧🇩 Bangladesh
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDonateRegion("abroad");
+                    setDonationForm((prev) => ({ ...prev, paymentMethod: "Wise / Taptap Send" }));
+                  }}
+                  className={`py-2 rounded-lg transition ${
+                    donateRegion === "abroad"
+                      ? "bg-white dark:bg-[#173b69] text-slate-900 dark:text-white shadow-2xs"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  🌍 From Abroad
+                </button>
               </div>
+
+              {/* Payment Details Card */}
+              {donateRegion === "local" ? (
+                <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3.5 space-y-2 text-xs">
+                  <p className="font-bold text-slate-700 dark:text-slate-200">Official Campus Emergency Accounts:</p>
+                  <div className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-mono">
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• bKash (Merchant): <strong className="text-slate-900 dark:text-white">01792345238</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("01792345238");
+                          showToast.success("bKash number copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• Nagad (Personal): <strong className="text-slate-900 dark:text-white">01823673870</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("01823673870");
+                          showToast.success("Nagad number copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                    <p>• Bank: <strong className="text-slate-900 dark:text-white">EBL 1022003344 (Metropolitan Fund)</strong></p>
+                  </div>
+                  <p className="text-[10px] text-slate-400 italic">
+                    Send your contribution via your mobile app, then submit the TrxID below for admin verification.
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 p-3.5 space-y-2 text-xs">
+                  <p className="font-bold text-[#173b69] dark:text-blue-300">
+                    International Remittance &amp; SWIFT Transfer:
+                  </p>
+                  <div className="space-y-1.5 text-[11px] text-slate-700 dark:text-slate-300 font-mono">
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• Taptap Send / Wise → bKash: <strong className="text-slate-900 dark:text-white">+8801792345238</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("+8801792345238");
+                          showToast.success("International bKash number copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy
+                      </button>
+                    </div>
+                    <p>• Bank: <strong className="text-slate-900 dark:text-white">Eastern Bank PLC (Sylhet)</strong></p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p>• A/C: <strong className="text-slate-900 dark:text-white">1022003344</strong> · SWIFT: <strong className="text-slate-900 dark:text-white">EBLDBDDH</strong></p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("EBLDBDDH");
+                          showToast.success("SWIFT code copied!");
+                        }}
+                        className="text-[10px] font-sans font-bold text-[#173b69] dark:text-blue-400 hover:underline"
+                      >
+                        Copy SWIFT
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 italic">
+                    Send via Wise, Taptap Send, Remitly, or SWIFT, then enter the Reference / Transfer ID &amp; BDT equivalent below.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Your Name (or Anonymous)</label>
@@ -1603,6 +1801,9 @@ export default function CrisisHub({ initialTab = "sos" }) {
                     <option value="Nagad">Nagad</option>
                     <option value="Rocket">Rocket</option>
                     <option value="Bank">Bank Transfer</option>
+                    <option value="Wise / Taptap Send">Wise / Taptap Send</option>
+                    <option value="Remittance">Remitly / Western Union</option>
+                    <option value="SWIFT Bank">SWIFT International Bank</option>
                   </select>
                 </div>
               </div>

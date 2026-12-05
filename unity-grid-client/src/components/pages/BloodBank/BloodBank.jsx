@@ -109,6 +109,28 @@ const BloodBank = () => {
       .catch(() => { });
   }, []);
 
+  // Close card dropdowns on outside click or Escape
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (!e.target.closest("[data-card-dropdown]")) {
+        setOpenMenuId(null);
+        setOpenShareId(null);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") {
+        setOpenMenuId(null);
+        setOpenShareId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, []);
+
   // Fetch Blood Requests
   const fetchRequests = async () => {
     try {
@@ -800,12 +822,13 @@ const BloodBank = () => {
                             )}
 
                             {canManage && (
-                              <div className="relative">
+                              <div className="relative" data-card-dropdown>
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    setOpenMenuId(openMenuId === req._id ? null : req._id)
-                                  }
+                                  onClick={() => {
+                                    setOpenShareId(null);
+                                    setOpenMenuId(openMenuId === req._id ? null : req._id);
+                                  }}
                                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                                   title="Admin actions"
                                 >
@@ -813,7 +836,20 @@ const BloodBank = () => {
                                 </button>
 
                                 {openMenuId === req._id && (
-                                  <div className="animate-pop-in absolute right-0 top-8 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  <div className="animate-pop-in absolute right-0 top-8 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                    <div className="flex items-center justify-between px-3 py-1 border-b border-slate-100 dark:border-slate-800 mb-1">
+                                      <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                        Actions
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setOpenMenuId(null)}
+                                        className="p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                                        title="Close menu"
+                                      >
+                                        <X size={13} />
+                                      </button>
+                                    </div>
                                     {req.status === "Pending" && (
                                       <>
                                         <button
@@ -936,12 +972,13 @@ const BloodBank = () => {
                               <span className="truncate">Live Chat</span>
                             </button>
 
-                            <div className="relative shrink-0">
+                            <div className="relative shrink-0" data-card-dropdown>
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setOpenShareId(openShareId === req._id ? null : req._id)
-                                }
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  setOpenShareId(openShareId === req._id ? null : req._id);
+                                }}
                                 className="size-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition"
                                 title="Share or copy blood request"
                               >
@@ -949,7 +986,20 @@ const BloodBank = () => {
                               </button>
 
                               {openShareId === req._id && (
-                                <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-40 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                <div className="animate-pop-in absolute right-0 bottom-11 z-30 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl py-1.5 text-xs">
+                                  <div className="flex items-center justify-between px-3 py-1 border-b border-slate-100 dark:border-slate-800 mb-1">
+                                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                      Share
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => setOpenShareId(null)}
+                                      className="p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                                      title="Close share menu"
+                                    >
+                                      <X size={13} />
+                                    </button>
+                                  </div>
                                   <button
                                     type="button"
                                     onClick={() => {
