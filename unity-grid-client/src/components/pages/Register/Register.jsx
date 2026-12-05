@@ -14,6 +14,7 @@ import { authClient } from "../../../lib/authClient";
 import Swal, { showAlert } from "../../../lib/alerts";
 import ProfileFields from "./ProfileFields";
 import { emptyDetails, saveProfile } from "./profileApi";
+import "./AuthPages.css";
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Register = () => {
@@ -99,7 +100,7 @@ const Register = () => {
   const clearError = () => setError("");
 
   return (
-    <div className="min-h-screen bg-base-200 flex items-center justify-center p-3 sm:p-6 lg:p-8">
+    <div className="auth-page bg-base-200 flex items-start justify-center p-3 sm:p-6 lg:p-8">
       <div className="w-full max-w-[1040px] bg-base-100 rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-slate-200/80">
         {/* LEFT BRANDING PANEL */}
         <div className="md:col-span-5 hidden md:flex flex-col justify-between p-8 lg:p-9 text-white bg-gradient-to-br from-[#101b33] via-[#173b69] to-[#040d15]">
@@ -120,7 +121,7 @@ const Register = () => {
               <Sparkles size={13} className="text-amber-400" />
               <span>
                 {role === "Student" && "Campus Student Portal"}
-                {role === "Member" && "Club & Committee Network"}
+                {role === "Faculty" && "Faculty Community Portal"}
                 {role === "Admin" && "Academic Administration"}
               </span>
             </div>
@@ -151,7 +152,7 @@ const Register = () => {
         </div>
 
         {/* RIGHT REGISTRATION FORM */}
-        <div className="md:col-span-7 flex flex-col justify-center p-6 sm:p-8 lg:p-10 max-h-[92vh] overflow-y-auto">
+        <div className="auth-form-panel md:col-span-7 p-6 sm:p-8 lg:p-10">
           <div className="w-full max-w-[480px] mx-auto">
             <div className="mb-5">
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-800">
@@ -179,7 +180,7 @@ const Register = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="register-name">
                   Full Name *
                 </label>
-                <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
+                <div className="auth-input-wrap flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
                   <UserRound size={16} className="text-slate-400" />
                   <input
                     id="register-name"
@@ -202,7 +203,7 @@ const Register = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="register-email">
                   Email Address *
                 </label>
-                <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
+                <div className="auth-input-wrap flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3.5 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
                   <Mail size={16} className="text-slate-400" />
                   <input
                     id="register-email"
@@ -226,7 +227,7 @@ const Register = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="register-password">
                     Password *
                   </label>
-                  <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
+                  <div className="auth-input-wrap flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
                     <input
                       id="register-password"
                       type={showPassword ? "text" : "password"}
@@ -256,7 +257,7 @@ const Register = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="register-confirm-password">
                     Confirm Password *
                   </label>
-                  <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
+                  <div className="auth-input-wrap flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 h-11 focus-within:border-[#173b69] focus-within:bg-white transition">
                     <input
                       id="register-confirm-password"
                       type={showPassword ? "text" : "password"}
@@ -297,7 +298,7 @@ const Register = () => {
             <button type="button" onClick={googleSignIn} disabled={!googleAvailable} className="btn w-full bg-base-100 text-base-content border-base-300" title={!googleAvailable ? "Google sign-in is not configured" : undefined}><FcGoogle size={20}/> Continue with Google</button>
             {!googleAvailable && <p className="mt-2 text-center text-xs text-base-content/60">Google sign-in is not configured yet.</p>}
 
-            <p className="text-center text-xs text-slate-500">
+            <p className="mt-5 text-center text-xs text-slate-500">
               Already have an account?{" "}
               <Link to="/login" className="text-[#173b69] font-bold hover:underline">
                 Sign in
