@@ -112,7 +112,7 @@ router.patch("/donations/:donationId/status", requireRole(["Admin", "Member"]), 
         status,
         verifiedBy: req.user?.id || req.user?._id || null,
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updated) {
