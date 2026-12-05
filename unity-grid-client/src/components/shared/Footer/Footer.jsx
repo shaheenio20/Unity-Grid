@@ -26,7 +26,9 @@ const communityLinks = [
 
 function Footer() {
   return (
-    <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090f1c] text-slate-600 dark:text-slate-300 transition-colors">
+    <footer className="relative border-t border-slate-200/90 dark:border-slate-800 bg-gradient-to-br from-[#eef3fb] via-[#f4f7fc] to-[#e6edf8] dark:from-[#090f1e] dark:via-[#0d1628] dark:to-[#070b14] text-slate-600 dark:text-slate-300 transition-colors">
+      {/* Subtle Top Brand Accent Line */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-[#173b69] via-blue-500 to-teal-500 opacity-80" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Column 1: Brand & Live Status */}
