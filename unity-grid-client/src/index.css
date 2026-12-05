@@ -94,8 +94,8 @@ html.dark :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-base-1
   background-color: #142236;
 }
 
-html[data-theme="dark"] :is(.bg-slate-50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]),
-html.dark :is(.bg-slate-50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]) {
+html[data-theme="dark"] :is(.bg-slate-50, .bg-slate-50\/50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]),
+html.dark :is(.bg-slate-50, .bg-slate-50\/50, .bg-gray-50, .bg-base-200, .bg-\[\#f8fafc\], .bg-\[\#f5f7fb\], .bg-\[\#f4f7fb\], .bg-\[\#f5f7fa\]) {
   background-color: #0d1726;
 }
 

@@ -1033,7 +1033,7 @@ export default function MessagesPage() {
 
         {/* ──────── RIGHT MAIN PANEL: LIVE CHAT & DISPATCH ACTIONS ──────── */}
         <section
-          className={`flex-1 min-w-0 w-full flex flex-col bg-slate-50/50 overflow-hidden ${
+          className={`flex-1 min-w-0 w-full flex flex-col bg-slate-50/50 dark:bg-[#0b131f] overflow-hidden ${
             mobileShowChat ? "flex" : "hidden md:flex"
           }`}
         >
@@ -1560,16 +1560,16 @@ export default function MessagesPage() {
                           className={`flex flex-col ${isMe ? "items-end" : "items-start"
                             }`}
                         >
-                          <div className="flex items-center gap-1.5 mb-1 px-1 text-[10px] text-slate-500 dark:text-slate-300">
+                          <div className="flex items-center gap-1.5 mb-1 px-1 text-[10px]">
                             <span className="font-bold text-slate-700 dark:text-slate-100">
                               {isMe ? "You" : msg.senderName}
                             </span>
-                            <span>·</span>
-                            <span className="uppercase text-[9px] font-black px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            <span className="text-slate-400">·</span>
+                            <span className="uppercase text-[9px] font-black px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-200">
                               {msg.senderRole}
                             </span>
-                            <span>·</span>
-                            <span className="font-medium text-slate-500 dark:text-slate-300">
+                            <span className="text-slate-400">·</span>
+                            <span className="font-semibold text-slate-600 dark:text-slate-200">
                               {new Date(msg.createdAt).toLocaleTimeString([], {
                                 hour: "2-digit",
                                 minute: "2-digit",
