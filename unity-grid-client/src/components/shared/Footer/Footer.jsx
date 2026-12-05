@@ -26,7 +26,7 @@ const communityLinks = [
 
 function Footer() {
   return (
-    <footer className="border-t border-stone-200/90 dark:border-slate-800 bg-gradient-to-b from-[#faf8f4] via-[#f5f2ea] to-[#efece3] dark:from-[#0b1120] dark:via-[#090d16] dark:to-[#070b14] text-slate-600 dark:text-slate-300 transition-colors">
+    <footer className="border-t border-slate-200 dark:border-slate-800 bg-gradient-to-b from-slate-100 to-slate-200/80 dark:from-[#0b1120] dark:to-[#070b14] text-slate-600 dark:text-slate-300 transition-colors">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Column 1: Brand & Live Status */}
@@ -149,7 +149,7 @@ function Footer() {
       </div>
 
       {/* Bottom Legal & Theme Strip */}
-      <div className="border-t border-stone-200/80 dark:border-slate-800/80 bg-[#e9e5dc]/70 dark:bg-[#070b14]">
+      <div className="border-t border-slate-200 dark:border-slate-800/80 bg-slate-200/70 dark:bg-[#070b14]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2 text-center sm:text-left">
             <span>&copy; {new Date().getFullYear()} UnityGrid.</span>
