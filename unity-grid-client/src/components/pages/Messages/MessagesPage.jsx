@@ -1172,13 +1172,13 @@ export default function MessagesPage() {
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.hospital && (
-                            <span className="font-bold text-slate-800 dark:text-slate-200 text-xs truncate max-w-[200px] sm:max-w-none">
+                            <span className="font-bold text-slate-800 dark:text-slate-100 text-xs truncate max-w-[200px] sm:max-w-none">
                               🏥 {selectedConversation.emergencyMeta.hospital}
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.unitsNeeded && (
-                            <span className="text-slate-600 dark:text-slate-400 font-semibold text-xs shrink-0">
-                              ({selectedConversation.emergencyMeta.unitsNeeded} Bag{selectedConversation.emergencyMeta.unitsNeeded > 1 ? "s" : ""})
+                            <span className="bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-red-200 dark:border-red-900/50 px-2 py-0.5 rounded-md font-bold text-xs shrink-0">
+                              {selectedConversation.emergencyMeta.unitsNeeded} Bag{selectedConversation.emergencyMeta.unitsNeeded > 1 ? "s" : ""}
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.contactNumber && (
