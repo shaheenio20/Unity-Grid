@@ -1212,7 +1212,7 @@ export default function MessagesPage() {
                             </span>
                           )}
                           {selectedConversation.emergencyMeta?.needs && (
-                            <span className="text-blue-800 dark:text-slate-200 font-medium text-xs truncate max-w-full">
+                            <span className="bg-white/90 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-blue-200 dark:border-blue-900/50 px-2 py-0.5 rounded-md font-medium text-xs truncate max-w-full">
                               📦 {selectedConversation.emergencyMeta.needs}
                             </span>
                           )}
