@@ -487,8 +487,8 @@ export default function CrisisHub({ initialTab = "sos" }) {
           transactionId: "",
         });
         showAlert.success(
-          "Thank you for your support!",
-          `Your contribution of ৳${data.donation?.amount} has been added to the public relief ledger.`
+          "Submitted for Verification!",
+          `Your contribution of ৳${data.donation?.amount} (TrxID: ${data.donation?.transactionId}) is pending admin verification.`
         );
         loadData();
       } else {
@@ -496,6 +496,26 @@ export default function CrisisHub({ initialTab = "sos" }) {
       }
     } catch {
       showAlert.error("Network Error", "Could not submit donation record.");
+    }
+  };
+
+  const handleVerifyDonation = async (donationId, newStatus) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/ledger/donations/${donationId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast.success(`Donation marked as ${newStatus}.`);
+        loadData();
+      } else {
+        showAlert.error("Update Failed", data.message || "Could not update donation status.");
+      }
+    } catch {
+      showAlert.error("Network Error", "Failed to update donation status.");
     }
   };
 
@@ -1569,9 +1589,40 @@ export default function CrisisHub({ initialTab = "sos" }) {
                               {new Date(d.createdAt).toLocaleDateString()}
                             </td>
                             <td className="px-4 py-3">
-                              <span className="rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 w-max">
-                                <CheckCircle2 size={10} /> Verified
-                              </span>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                {d.status === "Verified" ? (
+                                  <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 w-max">
+                                    <CheckCircle2 size={10} /> Verified
+                                  </span>
+                                ) : d.status === "Rejected" ? (
+                                  <span className="rounded-full bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/50 px-2 py-0.5 text-[10px] font-bold w-max">
+                                    Rejected
+                                  </span>
+                                ) : (
+                                  <span className="rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1 w-max">
+                                    <Clock size={10} /> Pending
+                                  </span>
+                                )}
+
+                                {(isAdmin || isMember) && d.status === "Pending" && (
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleVerifyDonation(d._id, "Verified")}
+                                      className="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition"
+                                    >
+                                      Verify
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleVerifyDonation(d._id, "Rejected")}
+                                      className="px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition"
+                                    >
+                                      Reject
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))
@@ -1607,9 +1658,33 @@ export default function CrisisHub({ initialTab = "sos" }) {
               {/* Payment Details Card */}
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
                 <p className="font-bold text-slate-700">Official Campus Emergency Accounts:</p>
-                <div className="space-y-1 text-[11px] text-slate-600 font-mono">
-                  <p>• bKash (Merchant): <strong className="text-slate-900">01792345238</strong></p>
-                  <p>• Nagad (Personal): <strong className="text-slate-900">01823673870</strong></p>
+                <div className="space-y-1.5 text-[11px] text-slate-600 font-mono">
+                  <div className="flex items-center justify-between gap-2">
+                    <p>• bKash (Merchant): <strong className="text-slate-900">01792345238</strong></p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText("01792345238");
+                        showToast.success("bKash number copied!");
+                      }}
+                      className="text-[10px] font-sans font-bold text-[#173b69] hover:underline"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p>• Nagad (Personal): <strong className="text-slate-900">01823673870</strong></p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText("01823673870");
+                        showToast.success("Nagad number copied!");
+                      }}
+                      className="text-[10px] font-sans font-bold text-[#173b69] hover:underline"
+                    >
+                      Copy
+                    </button>
+                  </div>
                   <p>• Bank: <strong className="text-slate-900">EBL 1022003344 (Metropolitan Fund)</strong></p>
                 </div>
                 <p className="text-[10px] text-slate-400 italic">

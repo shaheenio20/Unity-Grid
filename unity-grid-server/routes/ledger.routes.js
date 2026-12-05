@@ -8,12 +8,13 @@ const router = express.Router();
 // 1. GET /api/ledger/summary (Public - Balance sheet totals)
 router.get("/summary", async (req, res) => {
   try {
-    const [donations, expenses] = await Promise.all([
-      Donation.find({ status: { $ne: "Rejected" } }).lean(),
+    const [verifiedDonations, pendingDonationsCount, expenses] = await Promise.all([
+      Donation.find({ status: "Verified" }).lean(),
+      Donation.countDocuments({ status: "Pending" }),
       LedgerExpense.find().lean(),
     ]);
 
-    const totalDonations = donations.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+    const totalDonations = verifiedDonations.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
     const totalExpenses = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const balance = totalDonations - totalExpenses;
 
@@ -23,7 +24,8 @@ router.get("/summary", async (req, res) => {
         totalDonations,
         totalExpenses,
         balance,
-        donationsCount: donations.length,
+        donationsCount: verifiedDonations.length,
+        pendingDonationsCount,
         expensesCount: expenses.length,
       },
     });
@@ -80,17 +82,51 @@ router.post("/donations", async (req, res) => {
         : "bKash",
       transactionId: transactionId.trim().toUpperCase(),
       reference: reference ? reference.trim() : "Sylhet Flood Relief Fund",
-      status: "Verified", // Instant auto-verification with TrxID recorded
+      status: "Pending",
     });
 
     return res.status(201).json({
       success: true,
-      message: "Thank you! Your donation record has been submitted and added to the public ledger.",
+      message: "Thank you! Your donation has been submitted for admin TrxID verification.",
       donation,
     });
   } catch (error) {
     console.error("Error creating donation record:", error);
     return res.status(500).json({ success: false, message: "Failed to submit donation." });
+  }
+});
+
+// 3B. PATCH /api/ledger/donations/:donationId/status (Admin / Member - Verify or Reject donation)
+router.patch("/donations/:donationId/status", requireRole(["Admin", "Member"]), async (req, res) => {
+  try {
+    const { donationId } = req.params;
+    const { status } = req.body;
+
+    if (!["Verified", "Rejected", "Pending"].includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid donation status." });
+    }
+
+    const updated = await Donation.findByIdAndUpdate(
+      donationId,
+      {
+        status,
+        verifiedBy: req.user?.id || req.user?._id || null,
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: "Donation record not found." });
+    }
+
+    return res.json({
+      success: true,
+      message: `Donation marked as ${status}.`,
+      donation: updated,
+    });
+  } catch (error) {
+    console.error("Error updating donation status:", error);
+    return res.status(500).json({ success: false, message: "Failed to update donation status." });
   }
 });
 

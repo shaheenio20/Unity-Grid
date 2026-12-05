@@ -15,7 +15,7 @@ const donationSchema = new mongoose.Schema(
     amount: {
       type: Number,
       required: true,
-      min: 50,
+      min: 10,
     },
     paymentMethod: {
       type: String,
@@ -35,7 +35,7 @@ const donationSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["Pending", "Verified", "Rejected"],
-      default: "Verified",
+      default: "Pending",
     },
     verifiedBy: {
       type: mongoose.Schema.Types.Mixed,
