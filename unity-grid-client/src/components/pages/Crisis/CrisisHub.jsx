@@ -1375,8 +1375,8 @@ export default function CrisisHub({ initialTab = "sos" }) {
         {activeTab === "ledger" && (
           <div className="space-y-6">
             {/* Top Balance Sheet Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="ug-stagger grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="ug-card-lift rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-1">
                   <CheckCircle2 size={13} /> Total Relief Donations
                 </span>
@@ -1388,7 +1388,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="ug-card-lift rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
                 <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 flex items-center gap-1">
                   <Receipt size={13} /> Total Relief Expenditures
                 </span>
@@ -1400,14 +1400,14 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-xs">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+              <div className="ug-card-lift rounded-3xl border border-emerald-200 dark:border-emerald-800/50 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/50 dark:to-slate-900 p-5 shadow-xs">
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
                   <DollarSign size={13} /> Available Relief Fund Balance
                 </span>
-                <p className="text-2xl font-black text-emerald-900 mt-1">
+                <p className="text-2xl font-black text-emerald-900 dark:text-emerald-300 mt-1">
                   ৳{ledgerSummary.balance.toLocaleString()}
                 </p>
-                <p className="text-xs text-emerald-700/80 mt-0.5">
+                <p className="text-xs text-emerald-700/80 dark:text-emerald-400/90 mt-0.5">
                   100% Transparent Student-Led Accounting
                 </p>
               </div>
