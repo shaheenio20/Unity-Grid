@@ -21,6 +21,8 @@ const userSchema = new mongoose.Schema(
     designation: { type: String, trim: true, maxlength: 120 },
     forumRole: { type: String, trim: true, maxlength: 120 },
     profileCompleted: { type: Boolean, default: false },
+    isDemo: { type: Boolean, default: false },
+    suspended: { type: Boolean, default: false },
     facultyVerification: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
     facultyVerifiedAt: { type: Date, default: null },
     facultyVerifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },

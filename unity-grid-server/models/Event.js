@@ -17,9 +17,11 @@ const eventSchema = new mongoose.Schema(
       default: "Upcoming",
     },
     location: { type: String, default: "" },
+    cancellationReason: { type: String, trim: true, maxlength: 500, default: "" },
     startDate: { type: Date, required: true },
     endDate: { type: Date },
     volunteers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    registrationRoles: { type: [{ userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }, role: { type: String, enum: ["Volunteer", "Advisor", "Guest"], required: true }, _id: false }], default: [], select: false },
   },
   { timestamps: true }
 );

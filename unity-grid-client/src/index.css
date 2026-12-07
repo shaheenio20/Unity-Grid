@@ -143,6 +143,16 @@ html.dark :is(.text-slate-400, .text-gray-400) {
   color: #64748b;
 }
 
+/* Admin pages use the same navy in light mode and a readable blue in dark mode. */
+html[data-theme="dark"] .admin-dashboard :is(.text-\[\#102748\], .text-\[\#173b69\]),
+html.dark .admin-dashboard :is(.text-\[\#102748\], .text-\[\#173b69\]) { color: #a8cfff; }
+html[data-theme="dark"] .admin-dashboard button:focus-visible,
+html[data-theme="dark"] .admin-dashboard a:focus-visible,
+html.dark .admin-dashboard button:focus-visible,
+html.dark .admin-dashboard a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+.pd-urgent { color: #b91c1c; }
+html[data-theme="dark"] .pd-urgent, html.dark .pd-urgent { color: #fca5a5; }
+
 /* Borders */
 html[data-theme="dark"] :is(.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-200\/90, .border-gray-100, .border-gray-200, .border-\[\#e5e9f2\], .border-\[\#e7ebf2\], .border-\[\#eef1f5\], .border-\[\#e8edf4\], .border-\[\#dfe5ef\], .border-\[\#e2e8f4\]),
 html.dark :is(.border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-200\/90, .border-gray-100, .border-gray-200, .border-\[\#e5e9f2\], .border-\[\#e7ebf2\], .border-\[\#eef1f5\], .border-\[\#e8edf4\], .border-\[\#dfe5ef\], .border-\[\#e2e8f4\]) {

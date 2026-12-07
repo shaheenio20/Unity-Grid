@@ -1,3 +1,4 @@
+import ImageUpload from "../../shared/ImageUpload";
 import { useState, useEffect } from "react";
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -493,17 +494,7 @@ const ClubDetails = ({ embeddedClubId }) => {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Logo Image URL
-                </label>
-                <input
-                  type="url"
-                  value={clubForm.logo}
-                  onChange={(e) => setClubForm({ ...clubForm, logo: e.target.value })}
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-xs text-gray-800 outline-none focus:border-[#173b69]"
-                />
-              </div>
+              <ImageUpload label="Club logo (optional)" value={clubForm.logo} onChange={(image) => setClubForm((current) => ({ ...current, logo: image }))} />
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">

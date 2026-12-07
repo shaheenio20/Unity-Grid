@@ -2,6 +2,11 @@ import express from "express";
 import { Department } from "../models/Department.js";
 import { Club } from "../models/Club.js";
 import { requireRole } from "../middleware/requireRole.js";
+import { User } from "../models/User.js";
+import { DepartmentMember } from "../models/DepartmentMember.js";
+import { ProfileChangeRequest } from "../models/ProfileChangeRequest.js";
+import mongoose from "mongoose";
+import { Announcement } from "../models/Announcement.js";
 
 const router = express.Router();
 
@@ -110,13 +115,32 @@ router.patch("/:id", requireRole(["Admin"]), async (req, res) => {
 });
 
 // DELETE /api/departments/:id - Admin only
+router.patch("/:id/archive", requireRole(["Admin"]), async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id) || typeof req.body.archived !== "boolean") return res.status(400).json({ success: false, message: "Invalid department or archive status." });
+    const department = await Department.findByIdAndUpdate(req.params.id, { archived: req.body.archived }, { returnDocument: "after", runValidators: true });
+    if (!department) return res.status(404).json({ success: false, message: "Department not found." });
+    return res.json({ success: true, department });
+  } catch { return res.status(500).json({ success: false, message: "Could not update archive status." }); }
+});
+
 router.delete("/:id", requireRole(["Admin"]), async (req, res) => {
   try {
-    const department = await Department.findByIdAndDelete(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid department." });
+    const department = await Department.findById(req.params.id);
     if (!department) {
       return res.status(404).json({ success: false, message: "Department not found." });
     }
-
+    const ids = [department._id, String(department._id)];
+    const [clubs, accounts, profiles, requests, announcements] = await Promise.all([
+      Club.countDocuments({ departmentId: department._id }),
+      User.countDocuments({ department: { $in: ids } }),
+      DepartmentMember.countDocuments({ departmentId: department._id }),
+      ProfileChangeRequest.countDocuments({ $or: [{ departmentId: department._id }, { requestedDepartmentId: department._id }] }),
+      Announcement.countDocuments({ departmentId: department._id }),
+    ]);
+    if (clubs || accounts || profiles || requests || announcements) return res.status(409).json({ success: false, message: `Cannot delete: this department has ${clubs} clubs, ${accounts} accounts, ${profiles} directory profiles, ${requests} profile requests and ${announcements} announcements. Reassign or remove related records first.` });
+    await department.deleteOne();
     return res.json({ success: true, message: "Department deleted successfully." });
   } catch (error) {
     console.error("Error deleting department:", error);
