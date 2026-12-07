@@ -638,8 +638,8 @@ const BloodBank = () => {
         {feedback.text && (
           <div
             className={`rounded-2xl p-3.5 text-xs font-bold flex items-center gap-2 ${feedback.type === "success"
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                : "bg-red-50 text-red-800 border border-red-200"
+              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+              : "bg-red-50 text-red-800 border border-red-200"
               }`}
           >
             {feedback.type === "success" ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
@@ -657,11 +657,10 @@ const BloodBank = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab("requests")}
-                  className={`rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                    activeTab === "requests"
+                  className={`rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 ${activeTab === "requests"
                       ? "bg-[#173b69] text-white shadow-xs"
                       : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                    }`}
                 >
                   <Droplet size={13} className={activeTab === "requests" ? "text-red-300" : "text-red-500"} />
                   <span>Patients & Requests</span>
@@ -673,11 +672,10 @@ const BloodBank = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab("donors")}
-                  className={`rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                    activeTab === "donors"
+                  className={`rounded-xl px-2.5 py-2 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 ${activeTab === "donors"
                       ? "bg-[#173b69] text-white shadow-xs"
                       : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-                  }`}
+                    }`}
                 >
                   <Users size={13} />
                   <span>Campus Donors</span>
@@ -711,11 +709,10 @@ const BloodBank = () => {
                     key={st}
                     type="button"
                     onClick={() => setStatusFilter(st)}
-                    className={`rounded-lg px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-bold transition shrink-0 ${
-                      statusFilter === st
+                    className={`rounded-lg px-2 sm:px-2.5 py-1 text-[10px] sm:text-[11px] font-bold transition shrink-0 ${statusFilter === st
                         ? "bg-slate-800 text-white"
                         : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     {st}
                   </button>
@@ -734,8 +731,8 @@ const BloodBank = () => {
                 key={bg}
                 onClick={() => setSelectedGroup(bg)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-black transition shrink-0 ${selectedGroup === bg
-                    ? "bg-[#173b69] text-white shadow-xs"
-                    : "bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-[#173b69]"
+                  ? "bg-[#173b69] text-white shadow-xs"
+                  : "bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-[#173b69]"
                   }`}
               >
                 {bg}
@@ -777,8 +774,8 @@ const BloodBank = () => {
                     <div
                       key={req._id}
                       className={`ug-card-lift animate-fade-up rounded-3xl border bg-white p-5 shadow-xs flex flex-col justify-between ${req.urgency === "Critical" && req.status === "Pending"
-                          ? "border-red-300 ring-2 ring-red-500/10"
-                          : "border-slate-200/90"
+                        ? "border-red-300 ring-2 ring-red-500/10"
+                        : "border-slate-200/90"
                         }`}
                     >
                       <div>
@@ -802,10 +799,10 @@ const BloodBank = () => {
                             {req.status === "Pending" ? (
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${req.urgency === "Critical"
-                                    ? "bg-red-100 text-red-800 border border-red-300 animate-pulse"
-                                    : req.urgency === "Urgent"
-                                      ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                      : "bg-blue-50 text-blue-800 border border-blue-200"
+                                  ? "bg-red-100 text-red-800 border border-red-300 animate-pulse"
+                                  : req.urgency === "Urgent"
+                                    ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                    : "bg-blue-50 text-blue-800 border border-blue-200"
                                   }`}
                               >
                                 {req.urgency}
@@ -1051,16 +1048,16 @@ const BloodBank = () => {
         {activeTab === "donors" && (
           <div className="space-y-4">
             {/* Campus Donation Call-To-Action Banner */}
-            <div className="rounded-3xl border border-slate-200 bg-gradient-to-r from-white via-slate-50 to-red-50/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-r from-white via-slate-50 to-red-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-red-950/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="size-11 rounded-2xl bg-red-500/10 text-red-600 flex items-center justify-center border border-red-200 shrink-0">
+                <div className="size-11 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center border border-red-200 dark:border-red-900/50 shrink-0">
                   <HeartHandshake size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-black text-slate-800">
+                  <h3 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100">
                     Campus Donor Registry (Students & Members)
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Join the campus life-saving network by registering your blood group and emergency contact.
                   </p>
                 </div>
@@ -1132,11 +1129,10 @@ const BloodBank = () => {
                               <p className="text-xs font-bold text-slate-800 truncate">{donor.name}</p>
                               <div className="flex items-center gap-1.5 mt-0.5">
                                 <span
-                                  className={`text-[9px] font-black px-1.5 py-0.2 rounded-md ${
-                                    donor.role === "Member"
+                                  className={`text-[9px] font-black px-1.5 py-0.2 rounded-md ${donor.role === "Member"
                                       ? "bg-purple-50 text-purple-700 border border-purple-200"
                                       : "bg-blue-50 text-blue-700 border border-blue-200"
-                                  }`}
+                                    }`}
                                 >
                                   {donor.role || "Student"}
                                 </span>
@@ -1486,11 +1482,10 @@ const BloodBank = () => {
                   <button
                     type="button"
                     onClick={() => setDonorForm({ ...donorForm, role: "Student" })}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${
-                      donorForm.role === "Student"
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${donorForm.role === "Student"
                         ? "bg-blue-50 border-blue-600 text-blue-800 ring-2 ring-blue-600/10 shadow-xs"
                         : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <GraduationCap size={15} className={donorForm.role === "Student" ? "text-blue-700" : "text-slate-400"} />
                     <span>Campus Student</span>
@@ -1498,11 +1493,10 @@ const BloodBank = () => {
                   <button
                     type="button"
                     onClick={() => setDonorForm({ ...donorForm, role: "Member" })}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${
-                      donorForm.role === "Member"
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${donorForm.role === "Member"
                         ? "bg-purple-50 border-purple-600 text-purple-800 ring-2 ring-purple-600/10 shadow-xs"
                         : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     <Users size={15} className={donorForm.role === "Member" ? "text-purple-700" : "text-slate-400"} />
                     <span>Club Member</span>
@@ -1635,8 +1629,8 @@ const BloodBank = () => {
                   {submitting
                     ? "Saving..."
                     : editingDonorId
-                    ? "Update Donor Information"
-                    : "Add Donor to Registry"}
+                      ? "Update Donor Information"
+                      : "Add Donor to Registry"}
                 </button>
               </div>
             </form>
@@ -1649,7 +1643,7 @@ const BloodBank = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/75 backdrop-blur-xs overflow-hidden">
           <div className="w-full max-w-5xl rounded-2xl sm:rounded-3xl bg-white shadow-2xl overflow-hidden my-auto max-h-[96vh] sm:max-h-[92vh] flex flex-col">
             {/* Modal Header */}
-            <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80 shrink-0">
+            <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-slate-900/90 shrink-0">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div className="size-8 sm:size-10 rounded-xl sm:rounded-2xl bg-red-600 text-white flex items-center justify-center shadow-xs shrink-0">
                   <Users size={18} className="sm:size-5" />
@@ -1693,7 +1687,7 @@ const BloodBank = () => {
             <div className="p-3 sm:p-4 border-b border-slate-100 bg-white space-y-2.5 shrink-0">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                 {/* Search input */}
-                <div className="flex-1 flex items-center gap-2 border border-slate-200 rounded-xl px-2.5 sm:px-3 h-9 sm:h-10 bg-slate-50 focus-within:bg-white focus-within:border-red-600 transition">
+                <div className="flex-1 flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 sm:px-3 h-9 sm:h-10 bg-slate-50 dark:bg-slate-800 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:border-red-600 transition">
                   <Search size={14} className="text-slate-400 shrink-0" />
                   <input
                     type="text"
@@ -1703,7 +1697,7 @@ const BloodBank = () => {
                       setSylhetPage(1);
                     }}
                     placeholder="Search name, area, phone (e.g. Golapgonj, 017...)"
-                    className="w-full bg-transparent outline-none text-[11px] sm:text-xs text-slate-800 placeholder:text-slate-400"
+                    className="w-full bg-transparent border-0 outline-none focus:outline-none text-[11px] sm:text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
                   />
                   {sylhetSearch && (
                     <button
@@ -1733,11 +1727,10 @@ const BloodBank = () => {
                       setSylhetGroupFilter(group);
                       setSylhetPage(1);
                     }}
-                    className={`px-2.5 py-1 sm:px-3 sm:py-1 rounded-xl text-[10px] sm:text-xs font-bold transition shrink-0 ${
-                      sylhetGroupFilter === group
-                        ? "bg-red-600 text-white shadow-2xs"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
+                    className={`px-2.5 py-1 sm:px-3 sm:py-1 rounded-xl text-[10px] sm:text-xs font-bold transition shrink-0 ${sylhetGroupFilter === group
+                        ? "bg-[#173b69] text-white shadow-2xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                      }`}
                   >
                     {group}
                   </button>
@@ -1803,11 +1796,11 @@ const BloodBank = () => {
                           <th className="py-3 px-3.5 text-right">Emergency Contact</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-slate-700">
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
                         {currentSylhetDonors.map((donor, idx) => {
                           const serial = (sylhetPage - 1) * sylhetPageSize + idx + 1;
                           return (
-                            <tr key={donor.id || serial} className="hover:bg-slate-50/80 transition">
+                            <tr key={donor.id || serial} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition">
                               <td className="py-2.5 px-3.5 text-slate-400 font-mono text-[11px]">
                                 {serial}
                               </td>
@@ -1845,7 +1838,7 @@ const BloodBank = () => {
             </div>
 
             {/* Modal Pagination Footer */}
-            <div className="px-4 py-2.5 sm:px-6 sm:py-3 border-t border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-600 shrink-0">
+            <div className="px-4 py-2.5 sm:px-6 sm:py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 shrink-0">
               <div>
                 Showing {(sylhetPage - 1) * sylhetPageSize + 1} -{" "}
                 {Math.min(sylhetPage * sylhetPageSize, filteredSylhetDonors.length)} of{" "}

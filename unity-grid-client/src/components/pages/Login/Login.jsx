@@ -213,13 +213,13 @@ const Login = () => {
                   </span>
                 </label>
 
-                <div className="auth-input-wrap flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500">
-                  <Mail size={19} className="text-gray-500" />
+                <div className="auth-input-wrap flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/25 transition">
+                  <Mail size={19} className="text-gray-500 shrink-0" />
 
                   <input
                     type="email"
                     placeholder="Enter your email"
-                    className="w-full bg-transparent outline-none text-sm text-gray-900 placeholder:text-gray-400"
+                    className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 text-sm text-gray-900 placeholder:text-gray-400"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
@@ -239,11 +239,11 @@ const Login = () => {
                   </span>
                 </label>
 
-                <div className="auth-input-wrap flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500">
+                <div className="auth-input-wrap flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/25 transition">
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
-                    className="w-full bg-transparent outline-none text-sm text-gray-900 placeholder:text-gray-400"
+                    className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 text-sm text-gray-900 placeholder:text-gray-400"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
