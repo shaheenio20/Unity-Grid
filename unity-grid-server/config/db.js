@@ -13,6 +13,7 @@ if (!mongoUri) {
 const client = new MongoClient(mongoUri);
 
 export const db = client.db();
+export const closeDB = () => client.close();
 
 export const connectDB = async () => {
   await client.connect();

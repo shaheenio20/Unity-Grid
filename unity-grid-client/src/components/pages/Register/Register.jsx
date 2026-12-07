@@ -6,7 +6,6 @@ import {
   Eye,
   EyeOff,
   Mail,
-  ShieldCheck,
   UserRound,
   Sparkles,
 } from "lucide-react";
@@ -15,6 +14,7 @@ import Swal, { showAlert } from "../../../lib/alerts";
 import ProfileFields from "./ProfileFields";
 import { emptyDetails, saveProfile } from "./profileApi";
 import "./AuthPages.css";
+import unityGridLogo from "../../../assets/unity-grid.png";
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Register = () => {
@@ -104,10 +104,8 @@ const Register = () => {
       <div className="w-full max-w-[1040px] bg-base-100 rounded-3xl shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-slate-200/80">
         {/* LEFT BRANDING PANEL */}
         <div className="md:col-span-5 hidden md:flex flex-col justify-between p-8 lg:p-9 text-white bg-gradient-to-br from-[#101b33] via-[#173b69] to-[#040d15]">
-          <div className="flex items-center gap-3">
-            <div className="size-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center shadow-md">
-              <ShieldCheck size={28} />
-            </div>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <img src={unityGridLogo} alt="" className="size-12 rounded-2xl object-cover shadow-md" />
             <div>
               <h2 className="text-xl font-black">UnityGrid</h2>
               <p className="text-[10px] tracking-wider text-blue-200 font-bold uppercase">
@@ -152,9 +150,10 @@ const Register = () => {
         </div>
 
         {/* RIGHT REGISTRATION FORM */}
-        <div className="auth-form-panel md:col-span-7 p-6 sm:p-8 lg:p-10">
+        <div className="auth-form-panel md:col-span-7 px-5 py-7 sm:p-8 lg:p-10">
           <div className="w-full max-w-[480px] mx-auto">
-            <div className="mb-5">
+            <div className="mb-5 text-center md:text-left">
+              <img src={unityGridLogo} alt="UnityGrid logo" className="mx-auto mb-4 h-12 w-12 rounded-xl object-cover md:hidden" />
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-800">
                 Join UnityGrid
               </h2>
