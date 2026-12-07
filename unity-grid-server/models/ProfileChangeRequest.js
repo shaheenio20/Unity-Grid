@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const schema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   departmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Department", required: true, index: true },
   requestedDepartmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Department", required: true },
   requestedStudentId: { type: String, required: true, maxlength: 80 },
