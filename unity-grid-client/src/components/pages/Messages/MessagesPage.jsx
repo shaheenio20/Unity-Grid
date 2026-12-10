@@ -1751,7 +1751,7 @@ export default function MessagesPage() {
                           onClick={() =>
                             setRequestForm({ ...requestForm, category: cat.id })
                           }
-                          className={`p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${isSelected
+                          className={`p-2.5 rounded-xl border text-center transition flex items-center justify-center gap-2 ${isSelected
                             ? "bg-[#173b69] text-white border-[#173b69] shadow-xs"
                             : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
                             }`}

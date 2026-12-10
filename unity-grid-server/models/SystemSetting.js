@@ -21,6 +21,10 @@ const systemSettingSchema = new mongoose.Schema(
       default: "Metropolitan University Student Center, Sylhet",
       trim: true,
     },
+    allowRegistrations: {
+      type: Boolean,
+      default: true,
+    },
     updatedBy: {
       type: mongoose.Schema.Types.Mixed,
       ref: "User",

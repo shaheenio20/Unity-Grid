@@ -20,12 +20,13 @@ import {
   MapPin,
   Activity,
   Sparkles,
+  Settings,
 } from "lucide-react";
 import { authClient } from "../../../lib/authClient";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import Swal, { showAlert, showConfirmDelete } from "../../../lib/alerts";
 import AdminAccounts from "./AdminAccounts";
-import { AdminAnnouncements, AdminAuditLog } from "./AdminOperations";
+import { AdminAnnouncements, AdminAuditLog, AdminSettings } from "./AdminOperations";
 import { useDialogFocus } from "../../../lib/useDialogFocus";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
@@ -573,6 +574,7 @@ const Departments = () => {
             <button onClick={() => { setActiveTab("accounts"); setSearchTerm(""); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "accounts" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><ShieldCheck size={17} /><span>Users &amp; Accounts</span></button>
             <button onClick={() => { setActiveTab("announcements"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "announcements" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><AlertCircle size={17} /><span>Announcements</span></button>
             <button onClick={() => { setActiveTab("audit"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "audit" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><Clock size={17} /><span>Audit log</span></button>
+            <button onClick={() => { setActiveTab("settings"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "settings" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><Settings size={17} /><span>Settings</span></button>
           </nav>
         </div>
 
@@ -606,7 +608,7 @@ const Departments = () => {
         <header className="relative z-10 h-16 sm:h-18 bg-white/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between border-b border-slate-200/80 shadow-xs">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <nav aria-label="Admin dashboard sections" className="flex min-w-0 items-center gap-5 overflow-x-auto whitespace-nowrap lg:hidden">
-              {[["overview", "Overview"], ["departments", "Departments"], ["clubs", "Student Clubs"], ["events", "Campus Events"], ["accounts", "Users & Accounts"], ["announcements", "Announcements"], ["audit", "Audit log"]].map(([key, label]) => (
+              {[["overview", "Overview"], ["departments", "Departments"], ["clubs", "Student Clubs"], ["events", "Campus Events"], ["accounts", "Users & Accounts"], ["announcements", "Announcements"], ["audit", "Audit log"], ["settings", "Settings"]].map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
@@ -627,6 +629,7 @@ const Departments = () => {
                 {activeTab === "accounts" && "Users & Accounts"}
                 {activeTab === "announcements" && "Announcements"}
                 {activeTab === "audit" && "Audit log"}
+                {activeTab === "settings" && "System Settings"}
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-500 hidden sm:block truncate">
                 UnityGrid Super Admin Console · Active session
@@ -715,6 +718,7 @@ const Departments = () => {
           {activeTab === "accounts" && <AdminAccounts />}
           {activeTab === "announcements" && <AdminAnnouncements departments={departments} />}
           {activeTab === "audit" && <AdminAuditLog />}
+          {activeTab === "settings" && <AdminSettings onSaved={fetchDashboardData} />}
 
           {/* ──────────────── TAB 1: OVERVIEW ──────────────── */}
           {activeTab === "overview" && (
@@ -945,7 +949,7 @@ const Departments = () => {
                   {departments.length > 0 && (
                     <button
                       onClick={() => setActiveTab("departments")}
-                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-[#173b69] hover:text-[#122e53] flex items-center justify-between"
+                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-[#173b69] hover:text-[#122e53] flex items-center justify-center gap-2"
                     >
                       <span>View all {departments.length} departments</span>
                       <ArrowRight size={13} />
@@ -1018,7 +1022,7 @@ const Departments = () => {
                   {clubs.length > 0 && (
                     <button
                       onClick={() => setActiveTab("clubs")}
-                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center justify-between"
+                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center justify-center gap-2"
                     >
                       <span>View all {clubs.length} clubs</span>
                       <ArrowRight size={13} />
@@ -1124,7 +1128,7 @@ const Departments = () => {
                   {events.length > 0 && (
                     <button
                       onClick={() => setActiveTab("events")}
-                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center justify-between"
+                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center justify-center gap-2"
                     >
                       <span>View all {events.length} events</span>
                       <ArrowRight size={13} />

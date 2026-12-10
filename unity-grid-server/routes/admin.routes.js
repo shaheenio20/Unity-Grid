@@ -43,6 +43,15 @@ router.post("/announcements", async (req, res) => {
   } catch (error) { console.error("Announcement failed:", error); return res.status(500).json({ success: false, message: "Could not publish announcement." }); }
 });
 
+router.delete("/announcements/:id", async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid announcement ID." });
+    const deleted = await Announcement.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ success: false, message: "Announcement not found." });
+    return res.json({ success: true, message: "Announcement deleted." });
+  } catch (error) { console.error("Delete announcement failed:", error); return res.status(500).json({ success: false, message: "Could not delete announcement." }); }
+});
+
 router.get("/audit-log", async (req, res) => {
   try {
     const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
@@ -235,6 +244,77 @@ router.get("/users/:userId/history", async (req, res) => {
     const history = await AccountAudit.find({ targetId: req.params.userId }).populate("actorId", "name").sort({ createdAt: -1 }).limit(30).lean();
     return res.json({ success: true, history });
   } catch { return res.status(500).json({ success: false, message: "Could not load account history." }); }
+});
+
+router.delete("/users/:userId", async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.userId)) return res.status(400).json({ success: false, message: "Invalid account." });
+    const target = await User.findById(req.params.userId);
+    if (!target) return res.status(404).json({ success: false, message: "User not found." });
+    if (target.role === "Admin" || String(target._id) === String(req.user.id || req.user._id)) return res.status(403).json({ success: false, message: "Admin accounts cannot be deleted here." });
+    const targetId = String(target._id);
+    try {
+      const context = await auth.$context;
+      await context.internalAdapter.deleteUserSessions(targetId);
+      if (typeof context.internalAdapter.deleteAccounts === "function") await context.internalAdapter.deleteAccounts(targetId);
+    } catch (authError) { console.error("Auth cleanup warning during user delete:", authError.message); }
+    await Promise.all([
+      UserNotification.deleteMany({ userId: target._id }),
+      ProfileChangeRequest.deleteMany({ userId: target._id }),
+      User.findByIdAndDelete(target._id),
+    ]);
+    return res.json({ success: true, message: "Account deleted." });
+  } catch (error) { console.error("Account delete failed:", error); return res.status(500).json({ success: false, message: "Could not delete account." }); }
+});
+
+router.get("/settings", async (_req, res) => {
+  try {
+    let setting = await SystemSetting.findOne().populate("updatedBy", "name email").lean();
+    if (!setting) {
+      setting = {
+        isCrisisModeActive: false,
+        crisisTitle: "Sylhet Regional Flood Relief Operation",
+        emergencyHotline: "01792345238",
+        reliefCampLocation: "Metropolitan University Student Center, Sylhet",
+        allowRegistrations: true,
+        updatedBy: null,
+        updatedAt: null,
+      };
+    }
+    return res.json({ success: true, setting });
+  } catch {
+    return res.status(500).json({ success: false, message: "Could not load system settings." });
+  }
+});
+
+router.patch("/settings", async (req, res) => {
+  try {
+    const { isCrisisModeActive, crisisTitle, emergencyHotline, reliefCampLocation, allowRegistrations } = req.body;
+    const update = { updatedBy: req.user.id || req.user._id };
+    if (typeof isCrisisModeActive === "boolean") update.isCrisisModeActive = isCrisisModeActive;
+    if (typeof allowRegistrations === "boolean") update.allowRegistrations = allowRegistrations;
+    if (typeof crisisTitle === "string") {
+      if (!crisisTitle.trim() || crisisTitle.trim().length > 160) return res.status(400).json({ success: false, message: "Enter a valid crisis title (1-160 characters)." });
+      update.crisisTitle = crisisTitle.trim();
+    }
+    if (typeof emergencyHotline === "string") {
+      if (!emergencyHotline.trim() || emergencyHotline.trim().length > 40) return res.status(400).json({ success: false, message: "Enter a valid emergency hotline." });
+      update.emergencyHotline = emergencyHotline.trim();
+    }
+    if (typeof reliefCampLocation === "string") {
+      if (!reliefCampLocation.trim() || reliefCampLocation.trim().length > 200) return res.status(400).json({ success: false, message: "Enter a valid relief camp location." });
+      update.reliefCampLocation = reliefCampLocation.trim();
+    }
+    const setting = await SystemSetting.findOneAndUpdate(
+      {},
+      { $set: update },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+    ).populate("updatedBy", "name email").lean();
+    return res.json({ success: true, setting });
+  } catch (error) {
+    console.error("Settings update failed:", error);
+    return res.status(500).json({ success: false, message: "Could not save system settings." });
+  }
 });
 
 export default router;

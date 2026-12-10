@@ -966,7 +966,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleUpdateTicketStatus(t._id, "In Progress");
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center justify-center gap-2"
                                     >
                                       <Clock size={13} /> Dispatch Team
                                     </button>
@@ -978,7 +978,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleUpdateTicketStatus(t._id, "Resolved");
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-center gap-2"
                                     >
                                       <CheckCircle2 size={13} /> Mark Rescued
                                     </button>
@@ -990,7 +990,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleUpdateTicketStatus(t._id, "In Progress");
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                                     >
                                       <RefreshCw size={13} /> Reopen Ticket
                                     </button>
@@ -1002,7 +1002,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                       setShowFieldNoteModal(t._id);
                                       setFieldNoteText("");
                                     }}
-                                    className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                    className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                                   >
                                     <Plus size={13} /> Add Field Note
                                   </button>
@@ -1013,7 +1013,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleDeleteTicket(t._id);
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center gap-2"
                                     >
                                       <Trash2 size={13} /> Delete Ticket
                                     </button>
@@ -1137,7 +1137,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                   setOpenShareId(null);
                                   handleCopySosCard(t);
                                 }}
-                                className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                               >
                                 <Copy size={13} /> Copy SOS
                               </button>
@@ -1146,7 +1146,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() => setOpenShareId(null)}
-                                className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                className="w-full px-3 py-2 text-center font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-center gap-2"
                               >
                                 <Share2 size={13} /> WhatsApp
                               </a>

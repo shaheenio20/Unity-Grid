@@ -85,35 +85,89 @@ app.use("/api/ledger", ledgerRoutes);
 app.use("/api/department-workspace", departmentWorkspaceRoutes);
 app.use("/api/messages", messageRoutes);
 
-// Public 1-Click Demo Admin Login (for showcasing Admin capabilities)
-app.post("/api/demo-admin-login", async (req, res) => {
-  try {
-    const demoEmail = process.env.DEMO_ADMIN_EMAIL || "demo-admin@unitygrid.app";
-    const demoPassword = process.env.DEMO_ADMIN_PASSWORD || "DemoAdmin#2026!";
+// Public 1-Click Demo Login for Admin, Student, Faculty & Department
+const DEMO_ROLE_CONFIG = {
+  Admin: {
+    email: process.env.DEMO_ADMIN_EMAIL || "demo-admin@unitygrid.app",
+    password: process.env.DEMO_ADMIN_PASSWORD || "DemoAdmin#2026!",
+    name: "Demo Admin",
+    role: "Admin",
+    redirectTo: "/dashboard/admin",
+  },
+  Student: {
+    email: process.env.DEMO_STUDENT_EMAIL || "demo-student@unitygrid.app",
+    password: process.env.DEMO_STUDENT_PASSWORD || "DemoStudent#2026!",
+    name: "Demo Student",
+    role: "Student",
+    accountType: "Student",
+    studentId: "MU-DEMO-2026",
+    bloodGroup: "O+",
+    redirectTo: "/dashboard/student",
+  },
+  Faculty: {
+    email: process.env.DEMO_FACULTY_EMAIL || "demo-faculty@unitygrid.app",
+    password: process.env.DEMO_FACULTY_PASSWORD || "DemoFaculty#2026!",
+    name: "Demo Faculty",
+    role: "Student",
+    accountType: "Faculty",
+    designation: "Lecturer",
+    bloodGroup: "A+",
+    redirectTo: "/dashboard/faculty",
+  },
+  Department: {
+    email: process.env.DEMO_DEPARTMENT_EMAIL || "demo-department@unitygrid.app",
+    password: process.env.DEMO_DEPARTMENT_PASSWORD || "DemoDept#2026!",
+    name: "Demo Department",
+    role: "Department",
+    redirectTo: "/dashboard/department",
+  },
+};
 
-    let existingUser = await User.findOne({ email: demoEmail });
+const handleDemoRoleLogin = async (req, res, requestedRole) => {
+  try {
+    const config = DEMO_ROLE_CONFIG[requestedRole];
+    if (!config) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid demo role. Choose Admin, Student, Faculty, or Department.",
+      });
+    }
+
+    let existingUser = await User.findOne({ email: config.email });
     if (!existingUser) {
       await auth.api.signUpEmail({
         body: {
-          name: "Demo Admin",
-          email: demoEmail,
-          password: demoPassword,
+          name: config.name,
+          email: config.email,
+          password: config.password,
         },
       });
-      existingUser = await User.findOne({ email: demoEmail });
+      existingUser = await User.findOne({ email: config.email });
     }
 
-    if (existingUser && (existingUser.role !== "Admin" || !existingUser.profileCompleted)) {
-      existingUser.role = "Admin";
+    if (existingUser) {
+      const needsDept = ["Student", "Faculty", "Department"].includes(requestedRole);
+      let defaultDeptId = existingUser.department || null;
+      if (needsDept && !defaultDeptId) {
+        const firstDept = await Department.findOne().sort({ createdAt: 1 }).lean();
+        if (firstDept?._id) defaultDeptId = firstDept._id;
+      }
+
+      existingUser.role = config.role;
       existingUser.profileCompleted = true;
       existingUser.emailVerified = true;
+      if (config.accountType) existingUser.accountType = config.accountType;
+      if (config.studentId && !existingUser.studentId) existingUser.studentId = config.studentId;
+      if (config.designation && !existingUser.designation) existingUser.designation = config.designation;
+      if (config.bloodGroup && !existingUser.bloodGroup) existingUser.bloodGroup = config.bloodGroup;
+      if (needsDept && defaultDeptId) existingUser.department = defaultDeptId;
       await existingUser.save();
     }
 
     const authRes = await auth.api.signInEmail({
       body: {
-        email: demoEmail,
-        password: demoPassword,
+        email: config.email,
+        password: config.password,
       },
       headers: fromNodeHeaders(req.headers),
       asResponse: true,
@@ -123,7 +177,7 @@ app.post("/api/demo-admin-login", async (req, res) => {
       const errBody = await authRes.json().catch(() => ({}));
       return res.status(401).json({
         success: false,
-        message: errBody.message || "Demo admin sign-in failed.",
+        message: errBody.message || `Demo ${requestedRole} sign-in failed.`,
       });
     }
 
@@ -141,16 +195,20 @@ app.post("/api/demo-admin-login", async (req, res) => {
     const data = await authRes.json().catch(() => ({}));
     return res.json({
       success: true,
-      user: data?.user || { email: demoEmail, name: "Demo Admin", role: "Admin" },
+      redirectTo: config.redirectTo,
+      user: data?.user || { email: config.email, name: config.name, role: config.role },
     });
   } catch (error) {
-    console.error("Demo admin login error:", error);
+    console.error(`Demo ${requestedRole} login error:`, error);
     return res.status(500).json({
       success: false,
-      message: "Could not complete demo admin login.",
+      message: `Could not complete demo ${requestedRole} login.`,
     });
   }
-});
+};
+
+app.post("/api/demo-login", (req, res) => handleDemoRoleLogin(req, res, req.body?.role || "Student"));
+app.post("/api/demo-admin-login", (req, res) => handleDemoRoleLogin(req, res, "Admin"));
 
 // Public System Mode endpoint
 app.get("/api/system/mode", async (req, res) => {
