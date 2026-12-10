@@ -26,7 +26,7 @@ export default function StudentDirectory({ type, accountType = "Student" }) {
     return () => controller.abort();
   }, [accountType, type, user?.accountType, user?.profileCompleted, user?.role, retry]);
   if (authLoading) return <main className="pd-loading">Checking your account…</main>;
-  if (!session?.user) return <Navigate to="/login" replace state={{ from: accountType === "Faculty" ? "/dashboard/faculty/directory" : `/dashboard/student/${type}` }}/>;
+  if (!session?.user) return <Navigate to="/login" replace state={{ from: accountType === "Faculty" ? (faculty ? "/dashboard/faculty/directory" : "/dashboard/faculty/forum") : `/dashboard/student/${type}` }}/>;
   if (authError || !user) return <main className="pd-loading" role="alert">{authError || "Could not verify your account. Please refresh and try again."}</main>;
   if (user?.role === "Admin") return <Navigate to="/dashboard/admin" replace/>;
   if (user?.role === "Department") return <Navigate to="/dashboard/department" replace/>;

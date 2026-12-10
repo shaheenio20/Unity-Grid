@@ -13,6 +13,7 @@ const navLinks = [
   { label: 'Crisis & Relief', to: '/crisis' },
   { label: 'Messages', to: '/messages' },
 ]
+const demoMode = import.meta.env.VITE_DEMO_MODE === 'true' && window.location.hostname === '127.0.0.1'
 
 function Navbar() {
   const navigate = useNavigate()
@@ -83,6 +84,7 @@ function Navbar() {
       <div className="bg-[#173b69] dark:bg-[#0f172a] px-4 py-[9px] text-center text-[10px] font-semibold tracking-[.25px] text-white max-[600px]:text-[9px]">
         UNITYGRID · CAMPUS & COMMUNITY SUPPORT NETWORK
       </div>
+      {demoMode && <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#e9f2ff] px-4 py-2 text-center text-xs font-semibold text-[#173b69]" role="status"><span>Isolated demo environment</span><a className="underline underline-offset-2" href="http://localhost:5173/login">Return to real login</a></div>}
       <nav className="mx-auto flex min-h-[68px] w-[min(1180px,calc(100%-48px))] items-center gap-8 max-[1000px]:w-[calc(100%-32px)] max-[760px]:min-h-[62px] max-[760px]:flex-wrap max-[760px]:gap-3" aria-label="Main navigation">
         <Link to="/" className="flex shrink-0 items-center gap-[9px] transition hover:opacity-90" aria-label="UnityGrid Home">
           <img

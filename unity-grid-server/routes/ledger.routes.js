@@ -2,6 +2,7 @@ import express from "express";
 import { Donation } from "../models/Donation.js";
 import { LedgerExpense } from "../models/LedgerExpense.js";
 import { requireRole } from "../middleware/requireRole.js";
+import { isValidFacultyPhoto } from "../utils/facultyPhoto.js";
 
 const router = express.Router();
 
@@ -154,6 +155,8 @@ router.post("/expenses", requireRole(["Admin", "Member"]), async (req, res) => {
   try {
     const { title, amount, category, spentDate, receiptImage, notes } = req.body;
 
+    if (receiptImage !== undefined && !isValidFacultyPhoto(receiptImage)) return res.status(400).json({ success: false, message: "Use a valid JPEG, PNG or WebP receipt up to 1 MB." });
+
     if (!title || !title.trim()) {
       return res.status(400).json({ success: false, message: "Expenditure title is required." });
     }
@@ -167,15 +170,15 @@ router.post("/expenses", requireRole(["Admin", "Member"]), async (req, res) => {
       category: category || "Food & Water",
       spentDate: spentDate ? new Date(spentDate) : new Date(),
       receiptImage: receiptImage ? receiptImage.trim() : "",
-      aiVerified: Boolean(receiptImage),
-      aiConfidenceScore: receiptImage ? 0.96 : 0.85,
+      aiVerified: false,
+      aiConfidenceScore: null,
       notes: notes ? notes.trim() : "",
       spentBy: req.user?.id || req.user?._id || null,
     });
 
     return res.status(201).json({
       success: true,
-      message: "Relief expense recorded and verified on the public ledger.",
+      message: "Relief expense recorded on the public ledger.",
       expense,
     });
   } catch (error) {

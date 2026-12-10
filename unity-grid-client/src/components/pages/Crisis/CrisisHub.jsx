@@ -1,3 +1,4 @@
+import ImageUpload from "../../shared/ImageUpload";
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import {
@@ -546,7 +547,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
         });
         showAlert.success(
           "Expenditure Logged!",
-          `Relief purchase of ৳${data.expense?.amount} verified and recorded on the public ledger.`
+          `Relief purchase of ৳${data.expense?.amount} recorded on the public ledger.`
         );
         loadData();
       } else {
@@ -1522,9 +1523,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                             >
                               <Eye size={13} /> View Receipt Image
                             </button>
-                            <span className="text-[10px] text-slate-400">
-                              Confidence: {Math.round((exp.aiConfidenceScore || 0.95) * 100)}%
-                            </span>
+                            {exp.aiVerified && typeof exp.aiConfidenceScore === "number" && <span className="text-[10px] text-slate-400">Confidence: {Math.round(exp.aiConfidenceScore * 100)}%</span>}
                           </div>
                         )}
                       </div>
@@ -1901,16 +1900,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Receipt Image URL (or Memo link)</label>
-                <input
-                  type="url"
-                  placeholder="https://... (Receipt image for AI audit)"
-                  value={expenseForm.receiptImage}
-                  onChange={(e) => setExpenseForm({ ...expenseForm, receiptImage: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs outline-none focus:border-slate-700"
-                />
-              </div>
+              <ImageUpload label="Receipt image (optional)" value={expenseForm.receiptImage} onChange={(image) => setExpenseForm((current) => ({ ...current, receiptImage: image }))} publicNotice />
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Item Breakdown Notes</label>

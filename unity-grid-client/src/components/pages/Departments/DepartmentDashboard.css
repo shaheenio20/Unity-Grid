@@ -95,3 +95,8 @@ html[data-theme="dark"] .dw-clubs-search,html[data-theme="dark"] .dw-clubs-sort 
   .dw-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
 }
 .dw-profile-emblem{background:#fff;border-color:#fff;padding:6px}.dw-profile-emblem img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Keep dialog controls reachable above the shared navbar on small screens. */
+.dw-modal-overlay{z-index:100;padding:12px;overscroll-behavior:contain}
+.dw-modal{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:420px){.dw-modal{padding:16px}.dw-modal .dw-form-actions{flex-wrap:wrap}.dw-modal .dw-form-actions button{min-height:40px}}

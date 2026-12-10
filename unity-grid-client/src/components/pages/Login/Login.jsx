@@ -7,16 +7,19 @@ import { authClient } from "../../../lib/authClient";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showAlert } from "../../../lib/alerts";
 import "../Register/AuthPages.css";
+import unityGridLogo from "../../../assets/unity-grid.png";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true" && window.location.hostname === "127.0.0.1";
+const DEMO_CREDENTIALS = { Student: ["student@demo.com", "student@2026"], Faculty: ["faculty@demo.com", "faculty@2026"], Department: ["dept@demo.com", "dept@2026"] };
 
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin, loading: authLoading } = useCurrentUser();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState(DEMO_MODE ? DEMO_CREDENTIALS.Student[0] : "");
+  const [password, setPassword] = useState(DEMO_MODE ? DEMO_CREDENTIALS.Student[1] : "");
+  const [showPassword, setShowPassword] = useState(DEMO_MODE);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
@@ -120,10 +123,8 @@ const Login = () => {
         {/* LEFT SIDE */}
         <div className="hidden md:flex flex-col justify-between p-8 lg:p-9 text-white bg-gradient-to-br from-[#2d6793] to-[#040d15]">
           {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-13 h-13 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center">
-              <ShieldCheck size={30} />
-            </div>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <img src={unityGridLogo} alt="" className="h-[52px] w-[52px] rounded-2xl object-cover shadow-md" />
 
             <div>
               <h2 className="text-2xl font-bold">UnityGrid</h2>
@@ -171,10 +172,11 @@ const Login = () => {
         </div>
 
         {/* RIGHT SIDE */}
-        <div className="flex items-center justify-center p-6 sm:p-8 lg:p-10">
+        <div className="flex items-center justify-center px-5 py-7 sm:p-8 lg:p-10">
           <div className="w-full max-w-[440px]">
             {/* Heading */}
-            <div className="mb-7">
+            <div className="mb-7 text-center md:text-left">
+              <img src={unityGridLogo} alt="UnityGrid logo" className="mx-auto mb-4 h-12 w-12 rounded-xl object-cover md:hidden" />
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-base-content">
                 Welcome to UnityGrid
               </h1>
@@ -203,11 +205,12 @@ const Login = () => {
             )}
 
             {/* Form */}
-            <div className="grid grid-cols-3 gap-2 mb-5" aria-label="Login type">{["Student", "Faculty", "Department"].map((type) => <button key={type} type="button" aria-pressed={loginType === type} onClick={() => { setLoginType(type); setError(""); }} className={`rounded-xl border p-2 text-xs sm:text-sm font-bold ${loginType === type ? "bg-[#173b69] text-white" : "bg-base-100 text-base-content border-base-300"}`}>{type}</button>)}</div>
+            {DEMO_MODE ? <div className="mb-4 rounded-xl bg-blue-50 px-4 py-3 text-center text-xs font-semibold text-blue-800 md:text-left"><p>Isolated demo environment. Changes here do not affect your main data.</p><a className="mt-2 inline-block font-bold underline" href="http://localhost:5173/login">Return to real login</a></div> : import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(window.location.hostname) && <p className="mb-4 text-center text-xs text-base-content/70 md:text-left">Testing? <a className="font-bold text-blue-600 underline" href="http://127.0.0.1:5174/login">Open isolated demo accounts</a></p>}
+            <div className="grid grid-cols-3 gap-2 mb-5" aria-label="Login type">{["Student", "Faculty", "Department"].map((type) => <button key={type} type="button" aria-pressed={loginType === type} onClick={() => { setLoginType(type); setError(""); if (DEMO_MODE) { setEmail(DEMO_CREDENTIALS[type][0]); setPassword(DEMO_CREDENTIALS[type][1]); } }} className={`rounded-xl border p-2 text-xs sm:text-sm font-bold ${loginType === type ? "bg-[#173b69] text-white" : "bg-base-100 text-base-content border-base-300"}`}>{type}</button>)}</div>
             <form onSubmit={handleSubmit}>
               {/* Email */}
               <div className="form-control mb-4">
-                <label className="label">
+                <label className="label" htmlFor="login-email">
                   <span className="label-text font-semibold text-base-content">
                     Email
                   </span>
@@ -217,6 +220,7 @@ const Login = () => {
                   <Mail size={19} className="text-gray-500 shrink-0" />
 
                   <input
+                    id="login-email"
                     type="email"
                     placeholder="Enter your email"
                     className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 text-sm text-gray-900 placeholder:text-gray-400"
@@ -233,7 +237,7 @@ const Login = () => {
 
               {/* Password */}
               <div className="form-control">
-                <label className="label">
+                <label className="label" htmlFor="login-password">
                   <span className="label-text font-semibold text-base-content">
                     Password
                   </span>
@@ -241,6 +245,7 @@ const Login = () => {
 
                 <div className="auth-input-wrap flex items-center gap-3 bg-[#e7f0ff] border border-base-300 rounded-xl px-4 h-12 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/25 transition">
                   <input
+                    id="login-password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 text-sm text-gray-900 placeholder:text-gray-400"
