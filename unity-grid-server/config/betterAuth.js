@@ -24,10 +24,18 @@ export const auth = betterAuth({
     minPasswordLength: 8,
   },
   trustedOrigins: [
-    process.env.CLIENT_URL || "http://localhost:5173",
+    (process.env.CLIENT_URL || "http://localhost:5173").trim().replace(/\/$/, ""),
   ],
   advanced: {
     useSecureCookies: process.env.NODE_ENV === "production",
+    ...(process.env.NODE_ENV === "production"
+      ? {
+          defaultCookieAttributes: {
+            sameSite: "none",
+            secure: true,
+          },
+        }
+      : {}),
   },
   user: {
     additionalFields: {
