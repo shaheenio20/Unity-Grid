@@ -1,3 +1,4 @@
+import ImageUpload from "../../shared/ImageUpload";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
 import {
@@ -19,12 +20,22 @@ import {
   MapPin,
   Activity,
   Sparkles,
+  Settings,
 } from "lucide-react";
 import { authClient } from "../../../lib/authClient";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import Swal, { showAlert, showConfirmDelete } from "../../../lib/alerts";
+import AdminAccounts from "./AdminAccounts";
+import { AdminAnnouncements, AdminAuditLog, AdminSettings } from "./AdminOperations";
+import { useDialogFocus } from "../../../lib/useDialogFocus";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+function Pagination({ total, page, setPage }) {
+  const pages = Math.max(1, Math.ceil(total / 10));
+  const current = Math.min(page, pages);
+  return <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500"><span>{total} results · Page {current} of {pages}</span><div className="flex gap-2"><button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 disabled:opacity-40">Previous</button><button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 disabled:opacity-40">Next</button></div></div>;
+}
 
 const Departments = () => {
   const navigate = useNavigate();
@@ -39,13 +50,36 @@ const Departments = () => {
   const [departments, setDepartments] = useState([]);
   const [clubs, setClubs] = useState([]);
   const [events, setEvents] = useState([]);
+  const [departmentSummary, setDepartmentSummary] = useState(null);
+  const [eventStatusFilter, setEventStatusFilter] = useState("");
+  const [eventDepartmentFilter, setEventDepartmentFilter] = useState("");
+  const [eventDateFilter, setEventDateFilter] = useState("");
+  const [eventHistory, setEventHistory] = useState(null);
+  const [clubCommittee, setClubCommittee] = useState(null);
+  const [listPage, setListPage] = useState(1);
   const [stats, setStats] = useState({
-    departmentsCount: 0,
-    clubsCount: 0,
-    eventsCount: 0,
-    usersCount: 0,
+    departmentsCount: null,
+    clubsCount: null,
+    eventsCount: null,
+    usersCount: null,
   });
   const [dataLoading, setDataLoading] = useState(true);
+  const [dataError, setDataError] = useState("");
+  const [overview, setOverview] = useState(null);
+  const [overviewError, setOverviewError] = useState("");
+
+  const fetchOverview = async () => {
+    setOverviewError("");
+    try {
+      const response = await fetch(`${API_BASE}/api/admin/overview`, { credentials: "include" });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "Could not load the overview.");
+      setOverview(data.overview);
+    } catch {
+      setOverview(null);
+      setOverviewError("Could not load the overview. Please try again.");
+    }
+  };
 
   // Search filter
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,6 +95,8 @@ const Departments = () => {
   });
 
   const [showClubModal, setShowClubModal] = useState(false);
+  const [clubLogoError, setClubLogoError] = useState("");
+  const [clubLogoLoading, setClubLogoLoading] = useState(false);
   const [editingClubId, setEditingClubId] = useState(null);
   const [clubForm, setClubForm] = useState({
     name: "",
@@ -110,6 +146,9 @@ const Departments = () => {
 
   const fetchDashboardData = async () => {
     setDataLoading(true);
+    setDataError("");
+    fetchOverview();
+    fetch(`${API_BASE}/api/admin/department-summary`, { credentials: "include" }).then(async (res) => { if (!res.ok) throw new Error(); const data = await res.json(); setDepartmentSummary(data.summary); }).catch(() => setDepartmentSummary(null));
     try {
       const [deptRes, clubRes, eventRes, statsRes] = await Promise.all([
         fetch(`${API_BASE}/api/departments`),
@@ -123,6 +162,8 @@ const Departments = () => {
       const eventData = await eventRes.json();
       const statsData = await statsRes.json();
 
+      if (!deptRes.ok || !clubRes.ok || !eventRes.ok || !deptData.success || !clubData.success || !eventData.success) throw new Error("Dashboard data unavailable");
+
       if (deptData.success) setDepartments(deptData.departments);
       if (clubData.success) setClubs(clubData.clubs);
       if (eventData.success) setEvents(eventData.events);
@@ -134,11 +175,11 @@ const Departments = () => {
           departmentsCount: deptData.departments?.length || 0,
           clubsCount: clubData.clubs?.length || 0,
           eventsCount: eventData.events?.length || 0,
-          usersCount: 1,
+          usersCount: null,
         });
       }
     } catch {
-      // ignore
+      setDataError("Some dashboard data could not be loaded. Please try again.");
     } finally {
       setDataLoading(false);
     }
@@ -149,6 +190,8 @@ const Departments = () => {
       fetchDashboardData();
     }
   }, [authLoading, isAdmin]);
+
+  useDialogFocus(showDeptModal || showClubModal || showEventModal, '.admin-dashboard [role="dialog"]', () => { setShowDeptModal(false); setShowClubModal(false); setShowEventModal(false); }, submitting || clubLogoLoading);
 
   const handleSignOut = async () => {
     try {
@@ -253,7 +296,10 @@ const Departments = () => {
   };
 
   const handleDeleteDepartment = async (id, name) => {
-    const confirmed = await showConfirmDelete(`department '${name}'`);
+    const dept = departments.find((item) => item._id === id);
+    const summary = departmentSummary?.[id];
+    const result = await Swal.fire({ title: `Delete ${name}?`, text: summary ? `Linked records: ${dept?.clubs?.length || 0} clubs, ${summary.students} students, ${summary.facultyAccounts} faculty accounts, ${summary.facultyProfiles} faculty profiles, ${summary.departmentAccounts} department accounts. Deletion is blocked while linked records exist.` : "Deletion is blocked while related records exist. The server will verify all links.", icon: "warning", showCancelButton: true, confirmButtonText: "Check and delete" });
+    const confirmed = result.isConfirmed;
     if (!confirmed) return;
     try {
       const res = await fetch(`${API_BASE}/api/departments/${id}`, {
@@ -274,6 +320,7 @@ const Departments = () => {
 
   const handleSaveClub = async (e) => {
     e.preventDefault();
+    if (clubLogoError || clubLogoLoading) return;
     setSubmitting(true);
     try {
       const isEdit = Boolean(editingClubId);
@@ -304,6 +351,22 @@ const Departments = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleClubLogoUpload = (event) => {
+    const file = event.target.files?.[0];
+    setClubLogoError("");
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 1024 * 1024 || file.size === 0) {
+      setClubLogoError("Choose a JPEG, PNG or WebP image no larger than 1 MB.");
+      event.target.value = "";
+      return;
+    }
+    setClubLogoLoading(true);
+    const reader = new FileReader();
+    reader.onload = () => { setClubForm((current) => ({ ...current, logo: reader.result })); setClubLogoLoading(false); };
+    reader.onerror = () => { setClubLogoError("Could not read this image. Please try another file."); setClubLogoLoading(false); };
+    reader.readAsDataURL(file);
   };
 
   const handleDeleteClub = async (id, name) => {
@@ -400,12 +463,14 @@ const Departments = () => {
   );
 
   const filteredEvents = events.filter((e) =>
-    e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (e.clubId?.name && e.clubId.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    (e.title.toLowerCase().includes(searchTerm.toLowerCase()) || (e.clubId?.name && e.clubId.name.toLowerCase().includes(searchTerm.toLowerCase()))) &&
+    (!eventStatusFilter || e.status === eventStatusFilter) &&
+    (!eventDepartmentFilter || String(e.clubId?.departmentId?._id || e.clubId?.departmentId || "") === eventDepartmentFilter) &&
+    (!eventDateFilter || new Date(e.startDate).toLocaleDateString("en-CA") === eventDateFilter)
   );
 
   return (
-    <div className="flex h-[calc(100dvh-var(--unity-navbar-height,101px))] w-full overflow-hidden bg-[#f8fafc] font-sans text-slate-800">
+    <div className="admin-dashboard flex h-[calc(100dvh-var(--unity-navbar-height,101px))] w-full overflow-hidden bg-[#f8fafc] font-sans text-slate-800">
       {/* ──────────────── MOBILE BACKDROP ──────────────── */}
       {sidebarOpen && (
         <div
@@ -506,6 +571,10 @@ const Departments = () => {
                 {events.length}
               </span>
             </button>
+            <button onClick={() => { setActiveTab("accounts"); setSearchTerm(""); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "accounts" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><ShieldCheck size={17} /><span>Users &amp; Accounts</span></button>
+            <button onClick={() => { setActiveTab("announcements"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "announcements" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><AlertCircle size={17} /><span>Announcements</span></button>
+            <button onClick={() => { setActiveTab("audit"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "audit" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><Clock size={17} /><span>Audit log</span></button>
+            <button onClick={() => { setActiveTab("settings"); setSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${activeTab === "settings" ? "bg-[#173b69] text-white" : "text-slate-300 hover:bg-slate-800/60 hover:text-white"}`}><Settings size={17} /><span>Settings</span></button>
           </nav>
         </div>
 
@@ -539,7 +608,7 @@ const Departments = () => {
         <header className="relative z-10 h-16 sm:h-18 bg-white/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between border-b border-slate-200/80 shadow-xs">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <nav aria-label="Admin dashboard sections" className="flex min-w-0 items-center gap-5 overflow-x-auto whitespace-nowrap lg:hidden">
-              {[["overview", "Overview"], ["departments", "Departments"], ["clubs", "Student Clubs"], ["events", "Campus Events"]].map(([key, label]) => (
+              {[["overview", "Overview"], ["departments", "Departments"], ["clubs", "Student Clubs"], ["events", "Campus Events"], ["accounts", "Users & Accounts"], ["announcements", "Announcements"], ["audit", "Audit log"], ["settings", "Settings"]].map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
@@ -557,6 +626,10 @@ const Departments = () => {
                 {activeTab === "departments" && "Academic Departments"}
                 {activeTab === "clubs" && "Student Clubs & Societies"}
                 {activeTab === "events" && "Campus Events & Volunteer Drives"}
+                {activeTab === "accounts" && "Users & Accounts"}
+                {activeTab === "announcements" && "Announcements"}
+                {activeTab === "audit" && "Audit log"}
+                {activeTab === "settings" && "System Settings"}
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-500 hidden sm:block truncate">
                 UnityGrid Super Admin Console · Active session
@@ -565,11 +638,10 @@ const Departments = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Campus Normal Mode Pill */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Campus Normal</span>
-            </div>
+            {overview && <div className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold ${overview.mode === "crisis" ? "bg-red-50 border-red-200 text-red-800" : "bg-slate-50 border-slate-200 text-slate-700"}`}>
+              <span className={`size-2 rounded-full ${overview.mode === "crisis" ? "bg-red-500" : overview.mode === "normal" ? "bg-emerald-500" : "bg-slate-400"}`} />
+              <span>{overview.mode === "crisis" ? "Crisis mode" : overview.mode === "normal" ? "Normal mode" : "Mode not configured"}</span>
+            </div>}
 
             {/* Quick Action Button depending on current tab */}
             {activeTab === "departments" && (
@@ -592,7 +664,7 @@ const Departments = () => {
                 onClick={() => {
                   setEditingClubId(null);
                   setClubForm({ name: "", code: "", departmentId: "", description: "", logo: "" });
-                  setShowClubModal(true);
+                  setClubLogoError(""); setShowClubModal(true);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#173b69] px-3.5 sm:px-4 py-2 text-xs font-bold text-white hover:bg-[#122e53] shadow-sm transition"
               >
@@ -642,6 +714,11 @@ const Departments = () => {
               <span>{feedback.text}</span>
             </div>
           )}
+          {dataError && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{dataError} <button type="button" onClick={fetchDashboardData} className="ml-2 font-bold underline">Try again</button></div>}
+          {activeTab === "accounts" && <AdminAccounts />}
+          {activeTab === "announcements" && <AdminAnnouncements departments={departments} />}
+          {activeTab === "audit" && <AdminAuditLog />}
+          {activeTab === "settings" && <AdminSettings onSaved={fetchDashboardData} />}
 
           {/* ──────────────── TAB 1: OVERVIEW ──────────────── */}
           {activeTab === "overview" && (
@@ -657,7 +734,7 @@ const Departments = () => {
                     Welcome back, {user?.name || "Administrator"}!
                   </h1>
                   <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Campus operations are running smoothly in <span className="font-bold text-emerald-300">Normal Mode</span>. Manage academic departments, student societies, and campus volunteer drives from this console.
+                    Manage departments, student societies, events, and campus support from one place.
                   </p>
 
                   <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -675,7 +752,7 @@ const Departments = () => {
                       onClick={() => {
                         setEditingClubId(null);
                         setClubForm({ name: "", code: "", departmentId: "", description: "", logo: "" });
-                        setShowClubModal(true);
+                        setClubLogoError(""); setShowClubModal(true);
                       }}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 text-xs font-bold backdrop-blur-xs transition"
                     >
@@ -714,6 +791,7 @@ const Departments = () => {
                 {/* 1. Departments KPI */}
                 <div
                   onClick={() => setActiveTab("departments")}
+                  role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveTab("departments"); } }}
                   className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs transition hover:shadow-md hover:border-[#173b69] cursor-pointer group"
                 >
                   <div className="flex items-center justify-between">
@@ -724,7 +802,7 @@ const Departments = () => {
                       <Building2 size={18} />
                     </span>
                   </div>
-                  <p className="text-3xl font-black text-[#173b69] mt-3">{stats.departmentsCount}</p>
+                  <p className="text-3xl font-black text-[#173b69] mt-3">{dataLoading ? "…" : dataError ? "—" : stats.departmentsCount ?? "—"}</p>
                   <div className="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-2 border-t border-slate-100">
                     <span>Manage faculties</span>
                     <ArrowRight size={13} className="text-[#173b69] group-hover:translate-x-1 transition" />
@@ -734,6 +812,7 @@ const Departments = () => {
                 {/* 2. Clubs KPI */}
                 <div
                   onClick={() => setActiveTab("clubs")}
+                  role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveTab("clubs"); } }}
                   className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs transition hover:shadow-md hover:border-purple-600 cursor-pointer group"
                 >
                   <div className="flex items-center justify-between">
@@ -744,7 +823,7 @@ const Departments = () => {
                       <Users size={18} />
                     </span>
                   </div>
-                  <p className="text-3xl font-black text-purple-700 mt-3">{stats.clubsCount}</p>
+                  <p className="text-3xl font-black text-purple-700 mt-3">{dataLoading ? "…" : dataError ? "—" : stats.clubsCount ?? "—"}</p>
                   <div className="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-2 border-t border-slate-100">
                     <span>Manage organizations</span>
                     <ArrowRight size={13} className="text-purple-700 group-hover:translate-x-1 transition" />
@@ -754,6 +833,7 @@ const Departments = () => {
                 {/* 3. Events KPI */}
                 <div
                   onClick={() => setActiveTab("events")}
+                  role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setActiveTab("events"); } }}
                   className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs transition hover:shadow-md hover:border-emerald-600 cursor-pointer group"
                 >
                   <div className="flex items-center justify-between">
@@ -764,7 +844,7 @@ const Departments = () => {
                       <Calendar size={18} />
                     </span>
                   </div>
-                  <p className="text-3xl font-black text-emerald-700 mt-3">{stats.eventsCount}</p>
+                  <p className="text-3xl font-black text-emerald-700 mt-3">{dataLoading ? "…" : dataError ? "—" : stats.eventsCount ?? "—"}</p>
                   <div className="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-2 border-t border-slate-100">
                     <span>View schedule</span>
                     <ArrowRight size={13} className="text-emerald-700 group-hover:translate-x-1 transition" />
@@ -781,13 +861,28 @@ const Departments = () => {
                       <Activity size={18} />
                     </span>
                   </div>
-                  <p className="text-2xl font-black text-emerald-600 mt-3">Campus Normal</p>
+                  <p className="text-2xl font-black text-[#173b69] mt-3">{overview ? (overview.mode === "crisis" ? "Crisis mode" : overview.mode === "normal" ? "Normal mode" : "Not configured") : overviewError ? "Unavailable" : "Loading…"}</p>
                   <div className="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-2 border-t border-slate-100">
-                    <span>Platform operational</span>
-                    <span className="size-2 rounded-full bg-emerald-500" />
+                    <span>Configured campus mode</span>
+                    <span className={`size-2 rounded-full ${overview?.mode === "crisis" ? "bg-red-500" : overview?.mode === "normal" ? "bg-emerald-500" : "bg-slate-400"}`} />
                   </div>
                 </div>
               </div>
+
+              {overviewError && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{overviewError} <button type="button" onClick={fetchOverview} className="ml-2 font-bold underline">Try again</button></div>}
+              {overview && <>
+                <section className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs">
+                  <div className="mb-4"><h2 className="text-lg font-black text-[#102748]">Needs attention</h2><p className="mt-1 text-xs text-slate-500">Current requests across the university</p></div>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    {[["Faculty awaiting review", overview.pendingFaculty], ["Profile change requests", overview.pendingProfileChanges], ["Pending support requests", overview.pendingSupport], ["High or critical support", overview.urgentSupport]].map(([label, count]) => <div key={label} className="rounded-xl border border-slate-100 bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-black text-[#173b69]">{count}</p></div>)}
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500"><span>Faculty and profile requests are reviewed by their departments.</span><Link to="/messages" className="font-bold text-[#173b69] hover:underline">Open support requests →</Link></div>
+                </section>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  <section className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs"><h2 className="text-lg font-black text-[#102748]">Event updates</h2><div className="mt-4 space-y-4"><div><h3 className="text-xs font-bold uppercase text-slate-500">Upcoming</h3>{overview.upcomingEvents.length ? overview.upcomingEvents.map(event => <div key={event._id} className="flex justify-between gap-3 border-b border-slate-100 py-2 text-sm"><span className="font-semibold text-[#173b69]">{event.title}</span><time className="shrink-0 text-slate-500">{new Date(event.startDate).toLocaleDateString()}</time></div>) : <p className="mt-2 text-sm text-slate-500">No upcoming events.</p>}</div><div><h3 className="text-xs font-bold uppercase text-slate-500">Recently cancelled</h3>{overview.cancelledEvents.length ? overview.cancelledEvents.map(event => <div key={event._id} className="flex justify-between gap-3 border-b border-slate-100 py-2 text-sm"><span className="font-semibold text-[#173b69]">{event.title}</span><time className="shrink-0 text-slate-500">{new Date(event.updatedAt).toLocaleDateString()}</time></div>) : <p className="mt-2 text-sm text-slate-500">No cancelled events.</p>}</div></div></section>
+                  <section className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs"><h2 className="text-lg font-black text-[#102748]">Recent registrations</h2><p className="mt-1 text-xs text-slate-500">{overview.departmentAccounts} department accounts created</p>{overview.recentUsers.length ? overview.recentUsers.map(person => <div key={person._id} className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 text-sm"><div><p className="font-semibold text-[#173b69]">{person.name}</p><p className="text-xs text-slate-500">{person.role === "Department" || person.role === "Admin" ? person.role : person.accountType || person.role}</p></div><time className="shrink-0 text-xs text-slate-500">{person.createdAt ? new Date(person.createdAt).toLocaleDateString() : "—"}</time></div>) : <p className="mt-4 text-sm text-slate-500">No registrations found.</p>}</section>
+                </div>
+              </>}
 
               {/* Multi-Section Balanced Content Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
@@ -854,7 +949,7 @@ const Departments = () => {
                   {departments.length > 0 && (
                     <button
                       onClick={() => setActiveTab("departments")}
-                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-[#173b69] hover:text-[#122e53] flex items-center justify-between"
+                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-[#173b69] hover:text-[#122e53] flex items-center justify-center gap-2"
                     >
                       <span>View all {departments.length} departments</span>
                       <ArrowRight size={13} />
@@ -879,7 +974,7 @@ const Departments = () => {
                         onClick={() => {
                           setEditingClubId(null);
                           setClubForm({ name: "", code: "", departmentId: "", description: "", logo: "" });
-                          setShowClubModal(true);
+                          setClubLogoError(""); setShowClubModal(true);
                         }}
                         className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold text-purple-700 hover:bg-purple-50 transition"
                       >
@@ -895,7 +990,7 @@ const Departments = () => {
                           onClick={() => {
                             setEditingClubId(null);
                             setClubForm({ name: "", code: "", departmentId: "", description: "", logo: "" });
-                            setShowClubModal(true);
+                            setClubLogoError(""); setShowClubModal(true);
                           }}
                           className="mt-2 text-xs font-bold text-purple-700 hover:underline"
                         >
@@ -927,7 +1022,7 @@ const Departments = () => {
                   {clubs.length > 0 && (
                     <button
                       onClick={() => setActiveTab("clubs")}
-                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center justify-between"
+                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center justify-center gap-2"
                     >
                       <span>View all {clubs.length} clubs</span>
                       <ArrowRight size={13} />
@@ -1022,7 +1117,7 @@ const Departments = () => {
                               >
                                 {e.status}
                               </span>
-                              <span className="text-[11px] text-slate-500 font-semibold">{e.volunteers?.length || 0} Vol.</span>
+                              <span className="text-[11px] text-slate-500 font-semibold">{e.volunteers?.length || 0} participants</span>
                             </div>
                           </div>
                         ))}
@@ -1033,7 +1128,7 @@ const Departments = () => {
                   {events.length > 0 && (
                     <button
                       onClick={() => setActiveTab("events")}
-                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center justify-between"
+                      className="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-emerald-700 hover:text-emerald-900 flex items-center justify-center gap-2"
                     >
                       <span>View all {events.length} events</span>
                       <ArrowRight size={13} />
@@ -1093,7 +1188,7 @@ const Departments = () => {
                   <input
                     type="text"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => { setSearchTerm(e.target.value); setListPage(1); }}
                     placeholder="Search departments or code..."
                     className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs outline-none focus:border-[#173b69] focus:ring-2 focus:ring-[#173b69]/10 shadow-xs"
                   />
@@ -1112,34 +1207,37 @@ const Departments = () => {
                         <th className="py-4 px-6">Department Name</th>
                         <th className="py-4 px-6">Head of Dept</th>
                         <th className="py-4 px-6">Clubs Count</th>
+                        <th className="py-4 px-6">People &amp; accounts</th>
                         <th className="py-4 px-6 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {filteredDepartments.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="py-12 text-center text-slate-400">
+                          <td colSpan={6} className="py-12 text-center text-slate-400">
                             No departments found. Click "+ Add Department" above to create one.
                           </td>
                         </tr>
                       ) : (
-                        filteredDepartments.map((dept) => (
+                        filteredDepartments.slice((Math.min(listPage, Math.max(1, Math.ceil(filteredDepartments.length / 10))) - 1) * 10, Math.min(listPage, Math.max(1, Math.ceil(filteredDepartments.length / 10))) * 10).map((dept) => (
                           <tr key={dept._id} className="hover:bg-slate-50/70 transition">
                             <td className="py-4 px-6 font-black text-[#173b69]">
                               <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs">
                                 {dept.code}
                               </span>
                             </td>
-                            <td className="py-4 px-6 font-bold text-slate-800">{dept.name}</td>
+                            <td className="py-4 px-6 font-bold text-slate-800">{dept.name}{dept.archived && <span className="ml-2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-600">Archived</span>}</td>
                             <td className="py-4 px-6 text-slate-600">{dept.headOfDept || "—"}</td>
                             <td className="py-4 px-6 text-slate-500 font-bold">
                               {dept.clubs?.length || 0} Clubs
                             </td>
+                            <td className="py-4 px-6 text-slate-500">{departmentSummary?.[dept._id] ? <><div>{departmentSummary[dept._id].students} students · {departmentSummary[dept._id].facultyAccounts} faculty accounts</div><div>{departmentSummary[dept._id].facultyProfiles} managed faculty profiles · {departmentSummary[dept._id].activeDepartmentAccounts} active / {departmentSummary[dept._id].suspendedDepartmentAccounts} suspended department accounts</div></> : "Unavailable"}</td>
                             <td className="py-4 px-6 text-right">
                               <div className="inline-flex items-center gap-1.5">
+                                <button type="button" className="rounded-xl px-2 py-1 text-[#173b69] font-bold hover:bg-blue-50" onClick={async () => { const result = await Swal.fire({ title: `${dept.archived ? "Restore" : "Archive"} ${dept.name}?`, text: dept.archived ? "The department will become available for new profile selections again if it is active." : "Existing records and account access remain. New profiles cannot select this department.", icon: "warning", showCancelButton: true, confirmButtonText: dept.archived ? "Restore" : "Archive" }); if (!result.isConfirmed) return; try { const response = await fetch(`${API_BASE}/api/departments/${dept._id}/archive`, { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ archived: !dept.archived }) }); const data = await response.json(); if (!response.ok) throw new Error(data.message); fetchDashboardData(); } catch (error) { showAlert.error("Update failed", error.message); } }}>{dept.archived ? "Restore" : "Archive"}</button>
                                 <button type="button" onClick={() => createDepartmentAccount(dept)} className="rounded-xl px-2 py-1 text-[#173b69] font-bold hover:bg-blue-50">Create login</button>
                                 <button
-                                  title="Edit Department"
+                                  title="Edit Department" aria-label="Edit Department"
                                   onClick={() => {
                                     setEditingDeptId(dept._id);
                                     setDeptForm({
@@ -1155,7 +1253,7 @@ const Departments = () => {
                                   <Pencil size={14} />
                                 </button>
                                 <button
-                                  title="Delete Department"
+                                  title="Delete Department" aria-label="Delete Department"
                                   onClick={() => handleDeleteDepartment(dept._id, dept.name)}
                                   className="rounded-xl p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 transition"
                                 >
@@ -1173,6 +1271,8 @@ const Departments = () => {
             </div>
           )}
 
+          {activeTab === "departments" && <Pagination total={filteredDepartments.length} page={listPage} setPage={setListPage}/>}
+
           {/* ──────────────── TAB 3: CLUBS ──────────────── */}
           {activeTab === "clubs" && (
             <div className="space-y-5">
@@ -1182,7 +1282,7 @@ const Departments = () => {
                   <input
                     type="text"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => { setSearchTerm(e.target.value); setListPage(1); }}
                     placeholder="Search clubs or code..."
                     className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs outline-none focus:border-[#173b69] focus:ring-2 focus:ring-[#173b69]/10 shadow-xs"
                   />
@@ -1212,24 +1312,24 @@ const Departments = () => {
                           </td>
                         </tr>
                       ) : (
-                        filteredClubs.map((c) => (
+                        filteredClubs.slice((Math.min(listPage, Math.max(1, Math.ceil(filteredClubs.length / 10))) - 1) * 10, Math.min(listPage, Math.max(1, Math.ceil(filteredClubs.length / 10))) * 10).map((c) => (
                           <tr key={c._id} className="hover:bg-slate-50/70 transition">
                             <td className="py-4 px-6 font-black text-purple-700">
                               <span className="rounded-lg bg-purple-50 px-2.5 py-1 text-xs">
                                 {c.code}
                               </span>
                             </td>
-                            <td className="py-4 px-6 font-bold text-slate-800">{c.name}</td>
+                            <td className="py-4 px-6 font-bold text-slate-800"><div className="flex items-center gap-2"><img src={c.logo || `${API_BASE}/api/clubs/${c._id}/logo`} alt="" className="size-9 rounded-lg bg-slate-100 object-contain" onError={(e) => { e.currentTarget.style.display = "none"; }} /><Link to={`/clubs/${c._id}`} className="hover:underline">{c.name}</Link></div></td>
                             <td className="py-4 px-6 text-slate-600">
                               {c.departmentId?.name ? `${c.departmentId.name} (${c.departmentId.code})` : "Campus General"}
                             </td>
                             <td className="py-4 px-6 text-slate-500 font-semibold">
-                              {c.forumMemberCount ?? 0} members
+                              <button type="button" className="text-[#173b69] hover:underline" onClick={async () => { try { const response = await fetch(`${API_BASE}/api/admin/clubs/${c._id}/committee`, { credentials: "include" }); const data = await response.json(); if (!response.ok) throw new Error(data.message); setClubCommittee({ name: c.name, members: data.members }); } catch (error) { showAlert.error("Committee unavailable", error.message); } }}>{c.forumMemberCount ?? 0} members</button>
                             </td>
                             <td className="py-4 px-6 text-right">
                               <div className="inline-flex items-center gap-1.5">
                                 <button
-                                  title="Edit Club"
+                                  title="Edit Club" aria-label="Edit Club"
                                   onClick={() => {
                                     setEditingClubId(c._id);
                                     setClubForm({
@@ -1239,14 +1339,14 @@ const Departments = () => {
                                       description: c.description || "",
                                       logo: c.logo || "",
                                     });
-                                    setShowClubModal(true);
+                                    setClubLogoError(""); setShowClubModal(true);
                                   }}
                                   className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-[#173b69] transition"
                                 >
                                   <Pencil size={14} />
                                 </button>
                                 <button
-                                  title="Delete Club"
+                                  title="Delete Club" aria-label="Delete Club"
                                   onClick={() => handleDeleteClub(c._id, c.name)}
                                   className="rounded-xl p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 transition"
                                 >
@@ -1264,16 +1364,21 @@ const Departments = () => {
             </div>
           )}
 
+          {activeTab === "clubs" && <Pagination total={filteredClubs.length} page={listPage} setPage={setListPage}/>}
+
+          {activeTab === "clubs" && clubCommittee && <section className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex justify-between"><h2 className="font-bold">Forum members: {clubCommittee.name}</h2><button onClick={() => setClubCommittee(null)} className="text-xs font-bold">Close</button></div><p className="mt-1 text-xs text-slate-500">From the department forum directory.</p>{clubCommittee.members.length ? clubCommittee.members.map((member) => <p key={member._id} className="border-b border-slate-100 py-3 text-sm text-slate-600"><strong>{member.name}</strong> · {member.designation}{member.committeeYear ? ` · ${member.committeeYear}${member.committeeEndYear && member.committeeEndYear !== member.committeeYear ? `–${member.committeeEndYear}` : ""}` : ""}</p>) : <p className="mt-3 text-sm text-slate-500">No forum members recorded.</p>}</section>}
+
           {/* ──────────────── TAB 4: EVENTS ──────────────── */}
           {activeTab === "events" && (
             <div className="space-y-5">
+              <div className="flex flex-wrap gap-3"><select aria-label="Filter events by status" value={eventStatusFilter} onChange={(e) => setEventStatusFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white p-2 text-xs"><option value="">All statuses</option>{["Upcoming", "Ongoing", "Completed", "Cancelled"].map((s) => <option key={s}>{s}</option>)}</select><select aria-label="Filter events by department" value={eventDepartmentFilter} onChange={(e) => setEventDepartmentFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white p-2 text-xs"><option value="">All departments</option>{departments.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}</select><input type="date" aria-label="Filter events by date" value={eventDateFilter} onChange={(e) => setEventDateFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white p-2 text-xs" /><button type="button" onClick={() => { setEventStatusFilter(""); setEventDepartmentFilter(""); setEventDateFilter(""); }} className="text-xs font-bold text-[#173b69]">Clear filters</button></div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="relative w-full sm:w-80">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
                   <input
                     type="text"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => { setSearchTerm(e.target.value); setListPage(1); }}
                     placeholder="Search events..."
                     className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-xs outline-none focus:border-[#173b69] focus:ring-2 focus:ring-[#173b69]/10 shadow-xs"
                   />
@@ -1292,7 +1397,7 @@ const Departments = () => {
                         <th className="py-4 px-6">Host Club</th>
                         <th className="py-4 px-6">Date</th>
                         <th className="py-4 px-6">Status</th>
-                        <th className="py-4 px-6">Volunteers</th>
+                        <th className="py-4 px-6">Participants</th>
                         <th className="py-4 px-6 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -1304,9 +1409,9 @@ const Departments = () => {
                           </td>
                         </tr>
                       ) : (
-                        filteredEvents.map((evt) => (
+                        filteredEvents.slice((Math.min(listPage, Math.max(1, Math.ceil(filteredEvents.length / 10))) - 1) * 10, Math.min(listPage, Math.max(1, Math.ceil(filteredEvents.length / 10))) * 10).map((evt) => (
                           <tr key={evt._id} className="hover:bg-slate-50/70 transition">
-                            <td className="py-4 px-6 font-bold text-slate-800">{evt.title}</td>
+                            <td className="py-4 px-6 font-bold text-slate-800">{evt.title}{evt.status === "Cancelled" && evt.cancellationReason && <p className="mt-1 font-normal text-slate-500">Reason: {evt.cancellationReason}</p>}</td>
                             <td className="py-4 px-6 text-slate-600">
                               {evt.clubId?.code || "Campus Wide"}
                             </td>
@@ -1331,8 +1436,9 @@ const Departments = () => {
                             </td>
                             <td className="py-4 px-6 text-right">
                               <div className="inline-flex items-center gap-1.5">
+                                <button type="button" className="text-[#173b69] font-bold" onClick={async () => { try { const response = await fetch(`${API_BASE}/api/events/${evt._id}/history`, { credentials: "include" }); const data = await response.json(); if (!response.ok) throw new Error(data.message); setEventHistory({ title: evt.title, items: data.history }); } catch (error) { showAlert.error("History unavailable", error.message); } }}>History</button>
                                 <button
-                                  title="Edit Event"
+                                  title="Edit Event" aria-label="Edit Event"
                                   onClick={() => {
                                     setEditingEventId(evt._id);
                                     setEventForm({
@@ -1348,6 +1454,7 @@ const Departments = () => {
                                       status: evt.status || "Upcoming",
                                       description: evt.description || "",
                                       banner: evt.banner || "",
+                                      cancellationReason: evt.cancellationReason || "",
                                     });
                                     setShowEventModal(true);
                                   }}
@@ -1356,7 +1463,7 @@ const Departments = () => {
                                   <Pencil size={14} />
                                 </button>
                                 <button
-                                  title="Delete Event"
+                                  title="Delete Event" aria-label="Delete Event"
                                   onClick={() => handleDeleteEvent(evt._id, evt.title)}
                                   className="rounded-xl p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 transition"
                                 >
@@ -1371,6 +1478,8 @@ const Departments = () => {
                   </table>
                 </div>
               </div>
+              <Pagination total={filteredEvents.length} page={listPage} setPage={setListPage}/>
+              {eventHistory && <section className="rounded-2xl border border-slate-200 bg-white p-5"><div className="flex justify-between"><h2 className="font-bold">Change history: {eventHistory.title}</h2><button onClick={() => setEventHistory(null)} className="text-xs font-bold">Close</button></div><p className="mt-1 text-xs text-slate-500">Changes recorded since this feature was added.</p>{eventHistory.items.length ? eventHistory.items.map((entry) => <div key={entry._id} className="border-b border-slate-100 py-3 text-xs text-slate-600"><p>{entry.actorId?.name || "Account unavailable"} · {new Date(entry.createdAt).toLocaleString()}</p><p className="mt-1">Changed: {Object.keys(entry.changes).join(", ")}</p></div>) : <p className="mt-3 text-sm text-slate-500">No recorded changes.</p>}</section>}
             </div>
           )}
         </div>
@@ -1379,18 +1488,18 @@ const Departments = () => {
       {/* ──────────────── MODALS (RESPONSIVE & SCROLLABLE) ──────────────── */}
       {/* 1. Add / Edit Department Modal */}
       {showDeptModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label="Department editor" className="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
             <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
               <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
                 <Building2 size={18} className="text-[#173b69]" />
                 {editingDeptId ? "Edit Department" : "Create New Department"}
               </h3>
               <button
-                onClick={() => setShowDeptModal(false)}
+                disabled={submitting} onClick={() => setShowDeptModal(false)}
                 className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition"
               >
-                <X size={18} />
+                <X size={18} aria-label="Close dialog" />
               </button>
             </div>
 
@@ -1451,7 +1560,7 @@ const Departments = () => {
               <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setShowDeptModal(false)}
+                  disabled={submitting} onClick={() => setShowDeptModal(false)}
                   className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
                 >
                   Cancel
@@ -1471,18 +1580,18 @@ const Departments = () => {
 
       {/* 2. Add / Edit Club Modal */}
       {showClubModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label="Club editor" className="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
             <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
               <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
                 <Users size={18} className="text-purple-700" />
                 {editingClubId ? "Edit Student Club" : "Create New Student Club"}
               </h3>
               <button
-                onClick={() => setShowClubModal(false)}
+                disabled={submitting || clubLogoLoading} onClick={() => setShowClubModal(false)}
                 className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition"
               >
-                <X size={18} />
+                <X size={18} aria-label="Close dialog" />
               </button>
             </div>
 
@@ -1532,16 +1641,12 @@ const Departments = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Logo Image URL (Optional)
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={clubForm.logo}
-                  onChange={(e) => setClubForm({ ...clubForm, logo: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs outline-none focus:border-[#173b69] focus:ring-2 focus:ring-[#173b69]/10"
-                />
+                <label htmlFor="club-logo-upload" className="block text-xs font-bold text-slate-700 mb-1.5">Club logo <span className="font-normal">(optional)</span></label>
+                <p className="mb-2 text-xs text-slate-500">Upload a JPEG, PNG or WebP image, up to 1 MB.</p>
+                <input id="club-logo-upload" disabled={clubLogoLoading} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleClubLogoUpload} aria-describedby={clubLogoError ? "club-logo-error" : undefined} className="w-full rounded-xl border border-slate-200 p-2.5 text-xs outline-none focus:border-[#173b69] focus:ring-2 focus:ring-[#173b69]/10" />
+                {clubLogoLoading && <p className="mt-2 text-xs text-slate-500" role="status">Reading image…</p>}
+                {clubLogoError && <p id="club-logo-error" role="alert" className="mt-2 text-xs text-red-600">{clubLogoError}</p>}
+                {clubForm.logo && <div className="mt-3 flex items-center gap-3"><img src={clubForm.logo} alt="Club logo preview" className="size-16 rounded-xl border border-slate-200 bg-white object-contain p-1" /><button type="button" onClick={() => { setClubForm((current) => ({ ...current, logo: "" })); setClubLogoError(""); const input = document.getElementById("club-logo-upload"); if (input) input.value = ""; }} className="text-xs font-bold text-red-600">Remove logo</button></div>}
               </div>
 
               <div>
@@ -1558,14 +1663,14 @@ const Departments = () => {
               <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setShowClubModal(false)}
+                  disabled={submitting || clubLogoLoading} onClick={() => setShowClubModal(false)}
                   className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting || departments.length === 0}
+                  disabled={submitting || clubLogoLoading || Boolean(clubLogoError) || departments.length === 0}
                   className="rounded-xl bg-[#173b69] px-5 py-2.5 text-xs font-black text-white hover:bg-[#122e53] shadow-sm transition"
                 >
                   {submitting ? "Saving..." : editingClubId ? "Update Club" : "Save Club"}
@@ -1578,18 +1683,18 @@ const Departments = () => {
 
       {/* 3. Add / Edit Event Modal */}
       {showEventModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
+          <div role="dialog" aria-modal="true" aria-label="Event editor" className="w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
             <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
               <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
                 <Calendar size={18} className="text-emerald-700" />
                 {editingEventId ? "Edit Event" : "Create Campus Event"}
               </h3>
               <button
-                onClick={() => setShowEventModal(false)}
+                disabled={submitting} onClick={() => setShowEventModal(false)}
                 className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition"
               >
-                <X size={18} />
+                <X size={18} aria-label="Close dialog" />
               </button>
             </div>
 
@@ -1639,6 +1744,7 @@ const Departments = () => {
                 </div>
               </div>
 
+              {eventForm.status === "Cancelled" && <label className="block text-xs font-bold text-slate-700">Cancellation reason <span className="font-normal">(optional)</span><textarea value={eventForm.cancellationReason || ""} maxLength={500} onChange={(e) => setEventForm({ ...eventForm, cancellationReason: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 text-xs" /></label>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
@@ -1676,18 +1782,7 @@ const Departments = () => {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Banner Image URL (Optional)
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://..."
-                  value={eventForm.banner}
-                  onChange={(e) => setEventForm({ ...eventForm, banner: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs outline-none focus:border-[#173b69] focus:ring-2 focus:ring-[#173b69]/10"
-                />
-              </div>
+              <ImageUpload label="Event banner (optional)" value={eventForm.banner} onChange={(image) => setEventForm((current) => ({ ...current, banner: image }))} />
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">Description</label>
@@ -1703,7 +1798,7 @@ const Departments = () => {
               <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setShowEventModal(false)}
+                  disabled={submitting} onClick={() => setShowEventModal(false)}
                   className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
                 >
                   Cancel

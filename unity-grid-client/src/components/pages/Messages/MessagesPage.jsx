@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "../../../lib/useCurrentUser";
 import { showToast, showAlert } from "../../../lib/alerts";
+import { useDialogFocus } from "../../../lib/useDialogFocus";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -107,6 +108,7 @@ export default function MessagesPage() {
   });
   const [submittingRequest, setSubmittingRequest] = useState(false);
   const [locatingGps, setLocatingGps] = useState(false);
+  useDialogFocus(showNewRequestModal, '[aria-labelledby="new-request-title"]', () => setShowNewRequestModal(false), submittingRequest);
 
   // Mobile navigation view toggle
   const [mobileShowChat, setMobileShowChat] = useState(false);
@@ -820,7 +822,7 @@ export default function MessagesPage() {
   }
 
   return (
-    <main className="h-[calc(100vh-68px)] max-h-[calc(100vh-68px)] max-[760px]:h-[calc(100vh-62px)] flex flex-col bg-slate-100 overflow-hidden w-full min-w-0">
+    <main className="h-[calc(100dvh-var(--unity-navbar-height,101px))] flex flex-col bg-slate-100 overflow-hidden w-full min-w-0">
       {/* ──────────────── TOP CONTROL BAR ──────────────── */}
       <div className="border-b border-slate-200 bg-white px-2.5 py-2 sm:px-6 sm:py-3 flex items-center justify-between shrink-0 shadow-xs gap-1.5 sm:gap-2 w-full min-w-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
@@ -849,7 +851,7 @@ export default function MessagesPage() {
         <div className="flex items-center gap-1.5 shrink-0">
           {!isAdmin && (
             <button
-              onClick={() => setShowNewRequestModal(true)}
+              onClick={(event) => { event.currentTarget.focus(); setShowNewRequestModal(true); }}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#173b69] hover:bg-[#122e53] text-white text-xs font-bold transition shadow-xs shrink-0"
             >
               <PlusCircle size={13} />
@@ -944,7 +946,7 @@ export default function MessagesPage() {
                 </p>
                 {!isAdmin && (
                   <button
-                    onClick={() => setShowNewRequestModal(true)}
+                    onClick={(event) => { event.currentTarget.focus(); setShowNewRequestModal(true); }}
                     className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#173b69] text-white text-xs font-bold shadow-xs"
                   >
                     <PlusCircle size={13} />
@@ -1704,15 +1706,15 @@ export default function MessagesPage() {
       {/* ──────────────── NEW REQUEST MODAL ──────────────── */}
       {
         showNewRequestModal && (
-          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
+          <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overscroll-contain" onMouseDown={(event) => { if (event.target === event.currentTarget && !submittingRequest) setShowNewRequestModal(false); }}>
+            <div role="dialog" aria-modal="true" aria-labelledby="new-request-title" className="bg-white rounded-3xl max-w-lg w-full max-h-[calc(100dvh-24px)] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-slate-200 overscroll-contain animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
                   <div className="size-9 rounded-xl bg-[#173b69] text-white flex items-center justify-center">
                     <PlusCircle size={18} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-black text-slate-900">
+                    <h3 id="new-request-title" className="text-sm font-black text-slate-900">
                       Create New Support Request
                     </h3>
                     <p className="text-[11px] text-slate-400">
@@ -1721,6 +1723,9 @@ export default function MessagesPage() {
                   </div>
                 </div>
                 <button
+                  type="button"
+                  aria-label="Close new request"
+                  disabled={submittingRequest}
                   onClick={() => setShowNewRequestModal(false)}
                   className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
                 >
@@ -1742,16 +1747,17 @@ export default function MessagesPage() {
                         <button
                           type="button"
                           key={cat.id}
+                          aria-pressed={isSelected}
                           onClick={() =>
                             setRequestForm({ ...requestForm, category: cat.id })
                           }
-                          className={`p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${isSelected
+                          className={`p-2.5 rounded-xl border text-center transition flex items-center justify-center gap-2 ${isSelected
                             ? "bg-[#173b69] text-white border-[#173b69] shadow-xs"
                             : "bg-white border-slate-200 hover:bg-slate-50 text-slate-700"
                             }`}
                         >
                           <CatIcon size={16} className="shrink-0" />
-                          <span className="text-xs font-bold truncate">
+                          <span className="text-xs font-bold leading-snug">
                             {cat.label}
                           </span>
                         </button>
@@ -1762,10 +1768,11 @@ export default function MessagesPage() {
 
                 {/* Urgency */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                  <label htmlFor="request-urgency" className="block text-[11px] font-black uppercase text-slate-500 mb-1">
                     Urgency Level
                   </label>
                   <select
+                    id="request-urgency"
                     value={requestForm.urgency}
                     onChange={(e) =>
                       setRequestForm({ ...requestForm, urgency: e.target.value })
@@ -1781,10 +1788,12 @@ export default function MessagesPage() {
 
                 {/* Subject */}
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                  <label htmlFor="request-subject" className="block text-[11px] font-black uppercase text-slate-500 mb-1">
                     Subject / Summary
                   </label>
                   <input
+                    id="request-subject"
+                    data-dialog-focus
                     type="text"
                     placeholder="e.g. Urgent O+ blood coordinator assistance needed"
                     value={requestForm.subject}
@@ -1799,7 +1808,7 @@ export default function MessagesPage() {
                 {/* Message */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[11px] font-black uppercase text-slate-500">
+                    <label htmlFor="request-message" className="block text-[11px] font-black uppercase text-slate-500">
                       Detailed Description of Problem
                     </label>
                     <button
@@ -1813,6 +1822,7 @@ export default function MessagesPage() {
                     </button>
                   </div>
                   <textarea
+                    id="request-message"
                     rows={4}
                     placeholder="Explain what happened, your location or contact number, and what help is required from admin..."
                     value={requestForm.initialMessage}
@@ -1831,6 +1841,7 @@ export default function MessagesPage() {
                 <div className="pt-2 flex items-center justify-end gap-2">
                   <button
                     type="button"
+                    disabled={submittingRequest}
                     onClick={() => setShowNewRequestModal(false)}
                     className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition"
                   >

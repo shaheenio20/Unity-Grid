@@ -1,3 +1,4 @@
+import ImageUpload from "../../shared/ImageUpload";
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import {
@@ -546,7 +547,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
         });
         showAlert.success(
           "Expenditure Logged!",
-          `Relief purchase of ৳${data.expense?.amount} verified and recorded on the public ledger.`
+          `Relief purchase of ৳${data.expense?.amount} recorded on the public ledger.`
         );
         loadData();
       } else {
@@ -965,7 +966,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleUpdateTicketStatus(t._id, "In Progress");
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center justify-center gap-2"
                                     >
                                       <Clock size={13} /> Dispatch Team
                                     </button>
@@ -977,7 +978,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleUpdateTicketStatus(t._id, "Resolved");
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-center gap-2"
                                     >
                                       <CheckCircle2 size={13} /> Mark Rescued
                                     </button>
@@ -989,7 +990,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleUpdateTicketStatus(t._id, "In Progress");
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                                     >
                                       <RefreshCw size={13} /> Reopen Ticket
                                     </button>
@@ -1001,7 +1002,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                       setShowFieldNoteModal(t._id);
                                       setFieldNoteText("");
                                     }}
-                                    className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                    className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                                   >
                                     <Plus size={13} /> Add Field Note
                                   </button>
@@ -1012,7 +1013,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                         setOpenMenuId(null);
                                         handleDeleteTicket(t._id);
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center gap-2"
                                     >
                                       <Trash2 size={13} /> Delete Ticket
                                     </button>
@@ -1136,7 +1137,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                   setOpenShareId(null);
                                   handleCopySosCard(t);
                                 }}
-                                className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                               >
                                 <Copy size={13} /> Copy SOS
                               </button>
@@ -1145,7 +1146,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={() => setOpenShareId(null)}
-                                className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                className="w-full px-3 py-2 text-center font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-center gap-2"
                               >
                                 <Share2 size={13} /> WhatsApp
                               </a>
@@ -1522,9 +1523,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                             >
                               <Eye size={13} /> View Receipt Image
                             </button>
-                            <span className="text-[10px] text-slate-400">
-                              Confidence: {Math.round((exp.aiConfidenceScore || 0.95) * 100)}%
-                            </span>
+                            {exp.aiVerified && typeof exp.aiConfidenceScore === "number" && <span className="text-[10px] text-slate-400">Confidence: {Math.round(exp.aiConfidenceScore * 100)}%</span>}
                           </div>
                         )}
                       </div>
@@ -1901,16 +1900,7 @@ export default function CrisisHub({ initialTab = "sos" }) {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Receipt Image URL (or Memo link)</label>
-                <input
-                  type="url"
-                  placeholder="https://... (Receipt image for AI audit)"
-                  value={expenseForm.receiptImage}
-                  onChange={(e) => setExpenseForm({ ...expenseForm, receiptImage: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs outline-none focus:border-slate-700"
-                />
-              </div>
+              <ImageUpload label="Receipt image (optional)" value={expenseForm.receiptImage} onChange={(image) => setExpenseForm((current) => ({ ...current, receiptImage: image }))} publicNotice />
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Item Breakdown Notes</label>

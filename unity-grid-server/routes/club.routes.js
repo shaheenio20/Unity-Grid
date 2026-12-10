@@ -5,6 +5,7 @@ import { Department } from "../models/Department.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { DepartmentMember } from "../models/DepartmentMember.js";
 import mongoose from "mongoose";
+import { isValidFacultyPhoto } from "../utils/facultyPhoto.js";
 
 const router = express.Router();
 
@@ -80,6 +81,8 @@ router.post("/", requireRole(["Admin"]), async (req, res) => {
   try {
     const { name, code, departmentId, description, logo, committee } = req.body;
 
+    if (logo !== undefined && !isValidFacultyPhoto(logo)) return res.status(400).json({ success: false, message: "Use a valid JPEG, PNG or WebP image up to 1 MB." });
+
     if (!name || !code || !departmentId) {
       return res.status(400).json({
         success: false,
@@ -145,6 +148,7 @@ router.patch("/:clubId/committee", requireRole(["Admin", "Member"]), async (req,
 router.patch("/:clubId", requireRole(["Admin", "Member"]), async (req, res) => {
   try {
     const { name, code, departmentId, description, logo } = req.body;
+    if (logo !== undefined && !isValidFacultyPhoto(logo)) return res.status(400).json({ success: false, message: "Use a valid JPEG, PNG or WebP image up to 1 MB." });
     const updates = {};
 
     if (name) updates.name = name.trim();
@@ -172,6 +176,8 @@ router.patch("/:clubId", requireRole(["Admin", "Member"]), async (req, res) => {
 // DELETE /api/clubs/:clubId - Admin only
 router.delete("/:clubId", requireRole(["Admin"]), async (req, res) => {
   try {
+    const [events, members] = await Promise.all([Event.countDocuments({ clubId: req.params.clubId }), DepartmentMember.countDocuments({ clubId: req.params.clubId })]);
+    if (events || members) return res.status(409).json({ success: false, message: `Cannot delete: this club has ${events} events and ${members} forum members. Reassign or remove them first.` });
     const club = await Club.findByIdAndDelete(req.params.clubId);
     if (!club) {
       return res.status(404).json({ success: false, message: "Club not found." });

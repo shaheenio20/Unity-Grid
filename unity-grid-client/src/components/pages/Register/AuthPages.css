@@ -1,5 +1,5 @@
 .auth-page {
-  min-height: calc(100vh - var(--unity-navbar-height, 0px));
+  min-height: calc(100dvh - var(--unity-navbar-height, 0px));
 }
 
 .auth-form-panel {
@@ -27,8 +27,19 @@ html.dark .auth-input-wrap:focus-within {
   outline-offset: 2px;
 }
 
+/* Icon and text input share one focus indicator on the outer field. */
+.auth-page .auth-input-wrap:focus-within {
+  outline: 3px solid #8cb6eb;
+  outline-offset: 2px;
+}
+
+.auth-page .auth-input-wrap input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 @media (max-width: 767px) {
   .auth-page {
-    min-height: calc(100vh - var(--unity-navbar-height, 0px));
+    min-height: calc(100dvh - var(--unity-navbar-height, 0px));
   }
 }

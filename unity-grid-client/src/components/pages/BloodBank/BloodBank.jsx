@@ -855,7 +855,7 @@ const BloodBank = () => {
                                             setOpenMenuId(null);
                                             handleOpenEditModal(req);
                                           }}
-                                          className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                          className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                                         >
                                           <Pencil size={13} /> Edit Request
                                         </button>
@@ -865,7 +865,7 @@ const BloodBank = () => {
                                             setOpenMenuId(null);
                                             handleUpdateStatus(req._id, "Fulfilled");
                                           }}
-                                          className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                          className="w-full px-3 py-2 text-center font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-center gap-2"
                                         >
                                           <CheckCircle2 size={13} /> Mark Fulfilled
                                         </button>
@@ -875,7 +875,7 @@ const BloodBank = () => {
                                             setOpenMenuId(null);
                                             handleUpdateStatus(req._id, "Cancelled");
                                           }}
-                                          className="w-full px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                          className="w-full px-3 py-2 text-center font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                                         >
                                           <X size={13} /> Cancel Request
                                         </button>
@@ -887,7 +887,7 @@ const BloodBank = () => {
                                         setOpenMenuId(null);
                                         handleDeleteRequest(req._id, req.patientName);
                                       }}
-                                      className="w-full px-3 py-2 text-left font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2"
+                                      className="w-full px-3 py-2 text-center font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center justify-center gap-2"
                                     >
                                       <Trash2 size={13} /> Delete
                                     </button>
@@ -1003,7 +1003,7 @@ const BloodBank = () => {
                                       setOpenShareId(null);
                                       handleCopyBloodCard(req);
                                     }}
-                                    className="w-full px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2"
+                                    className="w-full px-3 py-2 text-center font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2"
                                   >
                                     <Copy size={13} /> Copy Details
                                   </button>
@@ -1012,7 +1012,7 @@ const BloodBank = () => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={() => setOpenShareId(null)}
-                                    className="w-full px-3 py-2 text-left font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-2"
+                                    className="w-full px-3 py-2 text-center font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-center gap-2"
                                   >
                                     <Share2 size={13} /> WhatsApp
                                   </a>

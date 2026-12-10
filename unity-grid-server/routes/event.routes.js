@@ -3,6 +3,13 @@ import { Event } from "../models/Event.js";
 import { Club } from "../models/Club.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { notifyEventChange } from "../utils/eventNotifications.js";
+import { recordEventChange } from "../utils/eventHistory.js";
+import { EventChange } from "../models/EventChange.js";
+import { User } from "../models/User.js";
+import { auth } from "../config/betterAuth.js";
+import { fromNodeHeaders } from "better-auth/node";
+import { registrationRole } from "../utils/eventRegistration.js";
+import { isValidFacultyPhoto } from "../utils/facultyPhoto.js";
 
 const router = express.Router();
 
@@ -20,17 +27,26 @@ router.get("/", async (req, res) => {
       filter.clubId = clubId;
     }
 
-    const events = await Event.find(filter)
-      .populate("clubId", "name code logo")
+    const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) }).catch(() => null);
+    const userId = session?.user?.id || session?.user?._id;
+    const events = await Event.find(filter).select("+registrationRoles")
+      .populate("clubId", "name code logo departmentId")
       .populate("volunteers", "name email studentId phone department")
       .sort({ startDate: 1 })
       .lean();
 
-    return res.json({ success: true, events });
+    return res.json({ success: true, events: events.map(({ registrationRoles = [], ...event }) => ({ ...event, myRegistrationRole: userId ? (registrationRoles.find((entry) => String(entry.userId) === String(userId))?.role || (event.volunteers?.some((volunteer) => String(volunteer?._id || volunteer) === String(userId)) ? "Volunteer" : null)) : null })) });
   } catch (error) {
     console.error("Error fetching events:", error);
     return res.status(500).json({ success: false, message: "Failed to fetch events." });
   }
+});
+
+router.get("/:eventId/history", requireRole(["Admin"]), async (req, res) => {
+  try {
+    const history = await EventChange.find({ eventId: req.params.eventId }).populate("actorId", "name").sort({ createdAt: -1 }).limit(50).lean();
+    return res.json({ success: true, history });
+  } catch { return res.status(400).json({ success: false, message: "Could not load event history." }); }
 });
 
 // GET /api/events/:eventId - Public
@@ -55,8 +71,9 @@ router.get("/:eventId", async (req, res) => {
 // POST /api/events - Admin or Member
 router.post("/", requireRole(["Admin", "Member"]), async (req, res) => {
   try {
-    const { title, description, clubId, banner, status, location, startDate, endDate } =
+    const { title, description, clubId, banner, status, location, startDate, endDate, cancellationReason } =
       req.body;
+    if (banner !== undefined && !isValidFacultyPhoto(banner)) return res.status(400).json({ success: false, message: "Use a valid JPEG, PNG or WebP banner up to 1 MB." });
 
     if (!title || !startDate) {
       return res.status(400).json({
@@ -80,6 +97,7 @@ router.post("/", requireRole(["Admin", "Member"]), async (req, res) => {
       banner: banner || "",
       status: status || "Upcoming",
       location: location || "",
+      cancellationReason: status === "Cancelled" ? (typeof cancellationReason === "string" ? cancellationReason.trim() : "") : "",
       startDate: new Date(startDate),
       endDate: endDate ? new Date(endDate) : undefined,
       volunteers: [],
@@ -99,8 +117,9 @@ router.post("/", requireRole(["Admin", "Member"]), async (req, res) => {
 // PATCH /api/events/:eventId - Admin or Member
 router.patch("/:eventId", requireRole(["Admin", "Member"]), async (req, res) => {
   try {
-    const { title, description, clubId, banner, status, location, startDate, endDate } =
+    const { title, description, clubId, banner, status, location, startDate, endDate, cancellationReason } =
       req.body;
+    if (banner !== undefined && !isValidFacultyPhoto(banner)) return res.status(400).json({ success: false, message: "Use a valid JPEG, PNG or WebP banner up to 1 MB." });
     const updates = {};
 
     if (title) updates.title = title.trim();
@@ -108,6 +127,11 @@ router.patch("/:eventId", requireRole(["Admin", "Member"]), async (req, res) => 
     if (clubId !== undefined) updates.clubId = clubId || null;
     if (banner !== undefined) updates.banner = banner;
     if (status) updates.status = status;
+    if (cancellationReason !== undefined) {
+      if (typeof cancellationReason !== "string" || cancellationReason.length > 500) return res.status(400).json({ success: false, message: "Invalid cancellation reason." });
+      updates.cancellationReason = cancellationReason.trim();
+    }
+    if (status && status !== "Cancelled") updates.cancellationReason = "";
     if (location !== undefined) updates.location = location;
     if (startDate) updates.startDate = new Date(startDate);
     if (endDate !== undefined) updates.endDate = endDate ? new Date(endDate) : null;
@@ -123,6 +147,7 @@ router.patch("/:eventId", requireRole(["Admin", "Member"]), async (req, res) => 
     }
 
     try { await notifyEventChange(before, event); } catch (error) { console.error("Event notification failed:", error.message); }
+    try { await recordEventChange(before, event, req.user.id || req.user._id); } catch (error) { console.error("Event history failed:", error.message); }
 
     return res.json({ success: true, event });
   } catch (error) {
@@ -150,7 +175,7 @@ router.delete("/:eventId", requireRole(["Admin", "Member"]), async (req, res) =>
 // Register logged-in user as volunteer for the event
 router.post(
   "/:eventId/volunteer",
-  requireRole(["Student", "Member", "Admin"]),
+  requireRole(["Student", "Member", "Admin", "Department"]),
   async (req, res) => {
     try {
       const event = await Event.findById(req.params.eventId);
@@ -162,25 +187,18 @@ router.post(
 
       const userId = req.user.id || req.user._id;
 
-      // Check if user is already registered as a volunteer
-      const isAlreadyVolunteering = event.volunteers.some(
-        (volunteerId) => String(volunteerId) === String(userId)
-      );
-
-      if (isAlreadyVolunteering) {
-        return res.status(400).json({
-          success: false,
-          message: "You are already registered as a volunteer for this event.",
-        });
-      }
-
-      event.volunteers.push(userId);
-      await event.save();
+      const [user, club] = await Promise.all([User.findById(userId).select("role accountType department profileCompleted").lean(), event.clubId ? Club.findById(event.clubId).select("departmentId").lean() : null]);
+      if (!user) return res.status(401).json({ success: false, message: "Account not found." });
+      if (["Student", "Faculty"].includes(user.accountType) && !user.profileCompleted) return res.status(403).json({ success: false, message: "Complete your profile before joining an event." });
+      const role = registrationRole(user, club?.departmentId);
+      const updated = await Event.findOneAndUpdate({ _id: event._id, status: { $nin: ["Cancelled", "Completed"] }, volunteers: { $ne: userId } }, { $addToSet: { volunteers: userId }, $push: { registrationRoles: { userId, role } } }, { returnDocument: "after", runValidators: true });
+      if (!updated) return res.status(409).json({ success: false, message: "Already registered or registration is closed." });
 
       return res.json({
         success: true,
-        message: "Successfully registered as volunteer.",
-        volunteersCount: event.volunteers.length,
+        message: `Successfully registered as ${role}.`,
+        role,
+        volunteersCount: updated.volunteers.length,
       });
     } catch (error) {
       console.error("Error signing up as volunteer:", error);
@@ -192,13 +210,13 @@ router.post(
   }
 );
 
-router.delete("/:eventId/volunteer", requireRole(["Student", "Member", "Admin"]), async (req, res) => {
+router.delete("/:eventId/volunteer", requireRole(["Student", "Member", "Admin", "Department"]), async (req, res) => {
   try {
     const event = await Event.findById(req.params.eventId);
     if (!event) return res.status(404).json({ success: false, message: "Event not found." });
     if (event.status !== "Upcoming" || event.startDate <= new Date()) return res.status(400).json({ success: false, message: "Registration can only be cancelled before an upcoming event starts." });
     const userId = req.user.id || req.user._id;
-    const result = await Event.updateOne({ _id: event._id, volunteers: userId, status: "Upcoming", startDate: { $gt: new Date() } }, { $pull: { volunteers: userId } });
+    const result = await Event.updateOne({ _id: event._id, volunteers: userId, status: "Upcoming", startDate: { $gt: new Date() } }, { $pull: { volunteers: userId, registrationRoles: { userId } } });
     if (!result.modifiedCount) return res.status(404).json({ success: false, message: "Active registration not found." });
     return res.json({ success: true, message: "Registration cancelled." });
   } catch { return res.status(500).json({ success: false, message: "Could not cancel registration." }); }

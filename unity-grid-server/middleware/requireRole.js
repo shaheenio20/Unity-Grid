@@ -30,7 +30,8 @@ export const requireRole = (allowedRoles = []) => {
       const userId = user.id || user._id;
       let currentRole = "Student";
       if (userId) {
-        const dbUser = await User.findById(userId).select("role accountType").lean();
+        const dbUser = await User.findById(userId).select("role accountType suspended").lean();
+        if (!dbUser || dbUser.suspended) return res.status(403).json({ success: false, message: "This account is unavailable. Contact an administrator." });
         req.user.accountType = dbUser?.accountType || null;
         if (dbUser && dbUser.role) {
           currentRole = dbUser.role;

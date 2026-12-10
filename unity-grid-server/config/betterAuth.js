@@ -1,6 +1,8 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { db } from "./db.js";
+import { APIError } from "better-auth/api";
+import { User } from "../models/User.js";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 
@@ -12,6 +14,10 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5000",
   secret,
   database: mongodbAdapter(db),
+  databaseHooks: { session: { create: { before: async (session) => {
+    const user = await User.findById(session.userId).select("suspended").lean();
+    if (!user || user.suspended) throw new APIError("FORBIDDEN", { message: "This account is unavailable. Contact an administrator." });
+  } } } },
   ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? { socialProviders: { google: { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET } } } : {}),
   emailAndPassword: {
     enabled: true,

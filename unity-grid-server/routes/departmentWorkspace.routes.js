@@ -10,8 +10,10 @@ import { isValidFacultyPhoto } from "../utils/facultyPhoto.js";
 import { ProfileChangeRequest } from "../models/ProfileChangeRequest.js";
 import { Announcement } from "../models/Announcement.js";
 import { notifyEventChange } from "../utils/eventNotifications.js";
+import { recordEventChange } from "../utils/eventHistory.js";
 import { UserNotification } from "../models/UserNotification.js";
 import { lightweightMembers } from "../utils/memberDirectory.js";
+import { announcementFeed } from "../utils/announcementAudience.js";
 
 const router = express.Router();
 router.use(requireRole(["Department"]));
@@ -95,7 +97,7 @@ router.patch("/reviews/profile/:id", async (req, res) => {
 });
 
 router.get("/announcements", async (req, res) => {
-  try { return res.json({ success: true, announcements: await Announcement.find({ departmentId: req.departmentId }).sort({ createdAt: -1 }).limit(50).lean() }); }
+  try { return res.json({ success: true, announcements: await Announcement.find(announcementFeed(req.departmentId)).sort({ createdAt: -1 }).limit(50).lean() }); }
   catch { return res.status(500).json({ success: false, message: "Could not load announcements." }); }
 });
 router.post("/announcements", async (req, res) => {
@@ -165,11 +167,12 @@ router.delete("/members/:id", async (req, res) => {
 
 router.post("/events", async (req, res) => {
   try {
-    const { title, clubId, startDate, endDate, location, description, status } = req.body;
+    const { title, clubId, startDate, endDate, location, description, status, cancellationReason = "" } = req.body;
+    if (typeof cancellationReason !== "string" || cancellationReason.length > 500) return res.status(400).json({ success: false, message: "Invalid cancellation reason." });
     if (typeof title !== "string" || !title.trim() || title.length > 200 || !mongoose.isValidObjectId(clubId) || !startDate || Number.isNaN(Date.parse(startDate)) || (endDate && (Number.isNaN(Date.parse(endDate)) || new Date(endDate) < new Date(startDate))) || !["Upcoming", "Ongoing", "Completed", "Cancelled"].includes(status)) return res.status(400).json({ success: false, message: "Please check the event details and dates." });
     const club = await Club.findOne({ _id: clubId, departmentId: req.departmentId });
     if (!club) return res.status(403).json({ success: false, message: "Choose a club belonging to your department." });
-    const event = await Event.create({ title: title.trim(), clubId, startDate, endDate: endDate || undefined, location: typeof location === "string" ? location.trim() : "", description: typeof description === "string" ? description.trim() : "", status });
+    const event = await Event.create({ title: title.trim(), clubId, startDate, endDate: endDate || undefined, location: typeof location === "string" ? location.trim() : "", description: typeof description === "string" ? description.trim() : "", status, cancellationReason: status === "Cancelled" ? cancellationReason.trim() : "" });
     return res.status(201).json({ success: true, event });
   } catch { return res.status(500).json({ success: false, message: "Could not create event." }); }
 });
@@ -180,25 +183,30 @@ router.patch("/events/:id/status", async (req, res) => {
     const clubs = await Club.find({ departmentId: req.departmentId }).select("_id").lean();
     const filter = { _id: req.params.id, clubId: { $in: clubs.map((club) => club._id) } };
     const before = await Event.findOne(filter).lean();
-    const event = await Event.findOneAndUpdate(filter, { status: req.body.status }, { returnDocument: "after", runValidators: true });
+    const reason = typeof req.body.cancellationReason === "string" ? req.body.cancellationReason.trim() : "";
+    if (reason.length > 500) return res.status(400).json({ success: false, message: "Cancellation reason is too long." });
+    const event = await Event.findOneAndUpdate(filter, { status: req.body.status, cancellationReason: req.body.status === "Cancelled" ? reason : "" }, { returnDocument: "after", runValidators: true });
     if (!event) return res.status(404).json({ success: false, message: "Event not found in your department." });
     try { await notifyEventChange(before, event); } catch (error) { console.error("Event notification failed:", error.message); }
+    try { await recordEventChange(before, event, req.user.id || req.user._id); } catch (error) { console.error("Event history failed:", error.message); }
     return res.json({ success: true, event });
   } catch { return res.status(500).json({ success: false, message: "Could not update event." }); }
 });
 
 router.patch("/events/:id", async (req, res) => {
   try {
-    const { title, clubId, startDate, endDate, location = "", description = "", status } = req.body;
+    const { title, clubId, startDate, endDate, location = "", description = "", status, cancellationReason = "" } = req.body;
+    if (typeof cancellationReason !== "string" || cancellationReason.length > 500) return res.status(400).json({ success: false, message: "Invalid cancellation reason." });
     if (!mongoose.isValidObjectId(req.params.id) || typeof title !== "string" || !title.trim() || title.length > 200 || !mongoose.isValidObjectId(clubId) || !startDate || Number.isNaN(Date.parse(startDate)) || (endDate && (Number.isNaN(Date.parse(endDate)) || new Date(endDate) < new Date(startDate))) || typeof location !== "string" || location.length > 500 || typeof description !== "string" || description.length > 5000 || !["Upcoming", "Ongoing", "Completed", "Cancelled"].includes(status)) return res.status(400).json({ success: false, message: "Please check the event details and dates." });
     const clubs = await Club.find({ departmentId: req.departmentId }).select("_id").lean();
     const ids = clubs.map((club) => club._id);
     if (!ids.some((id) => String(id) === clubId)) return res.status(403).json({ success: false, message: "Choose a club belonging to your department." });
     const filter = { _id: req.params.id, clubId: { $in: ids } };
     const before = await Event.findOne(filter).lean();
-    const event = await Event.findOneAndUpdate(filter, { title: title.trim(), clubId, startDate, endDate: endDate || null, location: location.trim(), description: description.trim(), status }, { returnDocument: "after", runValidators: true });
+    const event = await Event.findOneAndUpdate(filter, { title: title.trim(), clubId, startDate, endDate: endDate || null, location: location.trim(), description: description.trim(), status, cancellationReason: status === "Cancelled" ? cancellationReason.trim() : "" }, { returnDocument: "after", runValidators: true });
     if (!event) return res.status(404).json({ success: false, message: "Event not found in your department." });
     try { await notifyEventChange(before, event); } catch (error) { console.error("Event notification failed:", error.message); }
+    try { await recordEventChange(before, event, req.user.id || req.user._id); } catch (error) { console.error("Event history failed:", error.message); }
     return res.json({ success: true, event });
   } catch { return res.status(500).json({ success: false, message: "Could not update event." }); }
 });
