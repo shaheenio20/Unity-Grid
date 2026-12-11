@@ -28,14 +28,9 @@ import Swal, { showAlert, showConfirmDelete } from "../../../lib/alerts";
 import AdminAccounts from "./AdminAccounts";
 import { AdminAnnouncements, AdminAuditLog, AdminSettings } from "./AdminOperations";
 import { useDialogFocus } from "../../../lib/useDialogFocus";
+import Pagination from "../../shared/Pagination";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
-
-function Pagination({ total, page, setPage }) {
-  const pages = Math.max(1, Math.ceil(total / 10));
-  const current = Math.min(page, pages);
-  return <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500"><span>{total} results · Page {current} of {pages}</span><div className="flex gap-2"><button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 disabled:opacity-40">Previous</button><button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 disabled:opacity-40">Next</button></div></div>;
-}
 
 const Departments = () => {
   const navigate = useNavigate();
